@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DevKit — ferramentas para trabalhar com cores, textos, JSON, datas e listas.">
+    <meta name="color-scheme" content="dark light">
+    <title>DevKit — Ferramentas para sua rotina</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script type="module" src="JS/app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+    <div class="app-layout">
+        <!-- Navegação -->
+        <aside class="sidebar" aria-label="Menu principal">
+            <header class="sidebar-header">
+                <a class="brand" href="./" aria-label="DevKit — início">
+                    <span class="brand-symbol" aria-hidden="true">dk.</span>
+                    <span class="brand-content">
+                        <span class="brand-name">DevKit</span>
+                        <span class="brand-description">Sua bancada digital</span>
+                    </span>
+                </a>
+            </header>
+            <nav class="tool-navigation" aria-label="Ferramentas">
+                <p class="navigation-label">Ferramentas</p>
+                <ul class="tool-navigation-list">
+                    <li><button class="tool-navigation-button is-active" type="button" data-tool-target="colors" aria-controls="tool-colors" aria-current="true"><span class="navigation-icon" aria-hidden="true">◉</span><span>Color Studio</span></button></li>
+                    <li><button class="tool-navigation-button" type="button" data-tool-target="encoder" aria-controls="tool-encoder"><span class="navigation-icon" aria-hidden="true">⇄</span><span>Text Encoder</span></button></li>
+                    <li><button class="tool-navigation-button" type="button" data-tool-target="json" aria-controls="tool-json"><span class="navigation-icon" aria-hidden="true">{ }</span><span>JSON Workspace</span></button></li>
+                    <li><button class="tool-navigation-button" type="button" data-tool-target="dates" aria-controls="tool-dates"><span class="navigation-icon" aria-hidden="true">◷</span><span>Datas e agendamentos</span></button></li>
+                    <li><button class="tool-navigation-button" type="button" data-tool-target="lists" aria-controls="tool-lists"><span class="navigation-icon" aria-hidden="true">☷</span><span>Extrator e listas</span></button></li>
+                </ul>
+            </nav>
+            <footer class="sidebar-footer">
+                <span class="sidebar-signature">Feito por Teki</span>
+                <span class="sidebar-caption">Menos tarefas repetitivas.</span>
+            </footer>
+        </aside>
+        <div class="workspace">
+            <header class="workspace-header">
+                <div class="workspace-breadcrumb">
+                    <span>DevKit</span><span aria-hidden="true">/</span>
+                    <span id="current-tool-name">Color Studio</span>
+                </div>
+                <span class="workspace-label">Uma ferramenta de cada vez.</span>
+            </header>
+            <main class="workspace-main" id="main-content" tabindex="-1">
+                <noscript><p class="notice">Ative o JavaScript para utilizar as ferramentas do DevKit.</p></noscript>
+
+                <!-- Color Studio -->
+                <section class="tool-panel" id="tool-colors" data-tool="colors" aria-labelledby="colors-title">
+                    <header class="tool-header">
+                        <p class="eyebrow">Design e desenvolvimento</p>
+                        <h1 id="colors-title">Color Studio</h1>
+                        <p>Escolha uma cor, encontre seus valores ou crie um gradiente.</p>
+                    </header>
+                    <div class="tool-tabs" role="group" aria-label="Operações de cores">
+                        <button class="tab-button is-active" type="button" data-tab-target="colors-picker" aria-controls="colors-picker" aria-pressed="true">Cores</button>
+                        <button class="tab-button" type="button" data-tab-target="colors-gradient" aria-controls="colors-gradient" aria-pressed="false">Gradientes</button>
+                    </div>
+                    <section class="operation-panel" id="colors-picker" aria-labelledby="colors-picker-title">
+                        <h2 class="section-title" id="colors-picker-title">Escolher e converter</h2>
+                        <div class="tool-grid">
+                            <div class="surface">
+                                <div class="field">
+                                    <label for="color-picker">Seletor de cor</label>
+                                    <input id="color-picker" type="color" value="#8FA57E">
+                                </div>
+                                <form id="color-converter-form">
+                                    <div class="field">
+                                        <label for="color-input">Valor da cor</label>
+                                        <input id="color-input" type="text" value="#8FA57E" placeholder="#8FA57E" spellcheck="false" aria-describedby="color-input-hint" required>
+                                        <p class="field-hint" id="color-input-hint">Aceita HEX, rgb() ou hsl().</p>
+                                    </div>
+                                    <button class="button button-primary" type="submit">Aplicar cor</button>
+                                </form>
+                            </div>
+                            <div class="surface">
+                                <h3>Prévia</h3>
+                                <div class="color-preview" id="color-preview" role="img" aria-label="Prévia da cor selecionada"></div>
+                                <div class="field">
+                                    <label for="color-hex">HEX</label>
+                                    <div class="input-action">
+                                        <input id="color-hex" type="text" readonly>
+                                        <button class="button button-secondary" type="button" data-copy-target="color-hex" aria-label="Copiar valor HEX">Copiar</button>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="color-rgb">RGB</label>
+                                    <div class="input-action">
+                                        <input id="color-rgb" type="text" readonly>
+                                        <button class="button button-secondary" type="button" data-copy-target="color-rgb" aria-label="Copiar valor RGB">Copiar</button>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="color-hsl">HSL</label>
+                                    <div class="input-action">
+                                        <input id="color-hsl" type="text" readonly>
+                                        <button class="button button-secondary" type="button" data-copy-target="color-hsl" aria-label="Copiar valor HSL">Copiar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="tool-message" id="color-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="colors-gradient" aria-labelledby="gradient-title" hidden>
+                        <h2 class="section-title" id="gradient-title">Criar gradiente</h2>
+                        <div class="tool-grid">
+                            <form class="surface" id="gradient-form">
+                                <div class="field-row">
+                                    <div class="field"><label for="gradient-start">Cor inicial</label><input id="gradient-start" type="color" value="#8FA57E"></div>
+                                    <div class="field"><label for="gradient-end">Cor final</label><input id="gradient-end" type="color" value="#303735"></div>
+                                </div>
+                                <div class="field"><label for="gradient-angle">Ângulo em graus</label><input id="gradient-angle" type="number" min="0" max="360" value="135" required></div>
+                                <button class="button button-primary" type="submit">Gerar gradiente</button>
+                            </form>
+                            <div class="surface">
+                                <h3>Resultado</h3>
+                                <div class="gradient-preview" id="gradient-preview" role="img" aria-label="Prévia do gradiente"></div>
+                                <div class="field"><label for="gradient-output">Código CSS</label><textarea class="code-input" id="gradient-output" rows="4" readonly></textarea></div>
+                                <button class="button button-secondary" type="button" data-copy-target="gradient-output">Copiar CSS</button>
+                            </div>
+                        </div>
+                        <p class="tool-message" id="gradient-message" role="status"></p>
+                    </section>
+                </section>
+
+                <!-- Text Encoder -->
+                <section class="tool-panel" id="tool-encoder" data-tool="encoder" aria-labelledby="encoder-title" hidden>
+                    <header class="tool-header">
+                        <p class="eyebrow">Texto e codificação</p>
+                        <h1 id="encoder-title">Text Encoder</h1>
+                        <p>Converta textos entre Base64, binário e componentes de URL.</p>
+                    </header>
+                    <form id="encoder-form">
+                        <div class="toolbar">
+                            <div class="field"><label for="encoder-format">Formato</label><select id="encoder-format"><option value="base64">Base64</option><option value="binary">Binário UTF-8</option><option value="url">Componente de URL</option></select></div>
+                            <div class="field"><label for="encoder-direction">Operação</label><select id="encoder-direction"><option value="encode">Codificar</option><option value="decode">Decodificar</option></select></div>
+                        </div>
+                        <div class="tool-grid">
+                            <div class="surface field"><label for="encoder-input">Entrada</label><textarea id="encoder-input" rows="14" placeholder="Digite ou cole o conteúdo..." spellcheck="false"></textarea></div>
+                            <div class="surface field"><label for="encoder-output">Resultado</label><textarea class="code-input" id="encoder-output" rows="14" placeholder="O resultado aparecerá aqui." readonly></textarea></div>
+                        </div>
+                        <div class="action-bar">
+                            <button class="button button-primary" type="submit">Converter</button>
+                            <button class="button button-secondary" id="encoder-swap" type="button">Usar resultado como entrada</button>
+                            <button class="button button-secondary" type="button" data-copy-target="encoder-output">Copiar resultado</button>
+                            <button class="button button-ghost" type="reset">Limpar</button>
+                        </div>
+                    </form>
+                    <p class="tool-message" id="encoder-message" role="status"></p>
+                </section>
+
+                <!-- JSON Workspace -->
+                <section class="tool-panel" id="tool-json" data-tool="json" aria-labelledby="json-title" hidden>
+                    <header class="tool-header"><p class="eyebrow">Dados e integrações</p><h1 id="json-title">JSON Workspace</h1><p>Organize, compare e transforme estruturas de dados.</p></header>
+                    <div class="tool-tabs" role="group" aria-label="Operações de JSON">
+                        <button class="tab-button is-active" type="button" data-tab-target="json-editor" aria-controls="json-editor" aria-pressed="true">Editor</button>
+                        <button class="tab-button" type="button" data-tab-target="json-compare" aria-controls="json-compare" aria-pressed="false">Comparador</button>
+                        <button class="tab-button" type="button" data-tab-target="json-mapper" aria-controls="json-mapper" aria-pressed="false">Mapeador</button>
+                    </div>
+                    <section class="operation-panel" id="json-editor" aria-labelledby="json-editor-title">
+                        <h2 class="section-title" id="json-editor-title">Validar e organizar</h2>
+                        <div class="tool-grid">
+                            <div class="surface field"><label for="json-input">JSON de entrada</label><textarea class="code-input" id="json-input" rows="16" placeholder='{"cliente": {"nome": "Exemplo"}}' spellcheck="false"></textarea></div>
+                            <div class="surface field"><label for="json-output">Resultado</label><textarea class="code-input" id="json-output" rows="16" readonly></textarea></div>
+                        </div>
+                        <div class="action-bar">
+                            <button class="button button-primary" type="button" id="json-format">Formatar</button>
+                            <button class="button button-secondary" type="button" id="json-validate">Validar</button>
+                            <button class="button button-secondary" type="button" id="json-minify">Compactar</button>
+                            <button class="button button-secondary" type="button" data-copy-target="json-output">Copiar resultado</button>
+                            <button class="button button-secondary" type="button" id="json-download">Baixar JSON</button>
+                        </div>
+                        <p class="tool-message" id="json-editor-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="json-compare" aria-labelledby="json-compare-title" hidden>
+                        <h2 class="section-title" id="json-compare-title">Comparar estruturas</h2>
+                        <p class="section-description">Identifique campos adicionados, removidos ou alterados. A ordem das propriedades dos objetos é ignorada.</p>
+                        <div class="tool-grid">
+                            <div class="surface field"><label for="json-compare-original">JSON original</label><textarea class="code-input" id="json-compare-original" rows="12" spellcheck="false"></textarea></div>
+                            <div class="surface field"><label for="json-compare-modified">JSON modificado</label><textarea class="code-input" id="json-compare-modified" rows="12" spellcheck="false"></textarea></div>
+                        </div>
+                        <div class="action-bar"><button class="button button-primary" type="button" id="json-compare-button">Comparar JSONs</button></div>
+                        <div class="surface field"><label for="json-compare-output">Diferenças encontradas</label><textarea class="code-input" id="json-compare-output" rows="8" readonly></textarea></div>
+                        <p class="tool-message" id="json-compare-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="json-mapper" aria-labelledby="json-mapper-title" hidden>
+                        <h2 class="section-title" id="json-mapper-title">Mapear campos</h2>
+                        <p class="section-description" id="json-mapper-hint">Relacione caminhos de origem e destino. Por exemplo: contact.name → cliente.nome. Use índices para acessar arrays, como pedidos[0].id.</p>
+                        <div class="tool-grid">
+                            <div class="surface field"><label for="json-mapper-input">JSON de origem</label><textarea class="code-input" id="json-mapper-input" rows="12" spellcheck="false"></textarea></div>
+                            <div class="surface field"><label for="json-mapper-output">JSON transformado</label><textarea class="code-input" id="json-mapper-output" rows="12" readonly></textarea></div>
+                        </div>
+                        <div class="surface">
+                            <h3>Regras de mapeamento</h3>
+                            <div id="json-mapping-rows">
+                                <div class="mapping-row">
+                                    <div class="field"><label for="mapping-source-1">Caminho de origem</label><input id="mapping-source-1" type="text" data-mapping-source placeholder="contact.name" aria-describedby="json-mapper-hint" spellcheck="false"></div>
+                                    <span class="mapping-arrow" aria-hidden="true">→</span>
+                                    <div class="field"><label for="mapping-destination-1">Caminho de destino</label><input id="mapping-destination-1" type="text" data-mapping-destination placeholder="cliente.nome" spellcheck="false"></div>
+                                    <button class="button button-ghost" type="button" data-remove-mapping aria-label="Remover regra de mapeamento 1">Remover</button>
+                                </div>
+                            </div>
+                            <button class="button button-secondary" id="json-add-mapping" type="button">Adicionar regra</button>
+                        </div>
+                        <div class="action-bar">
+                            <button class="button button-primary" id="json-map-button" type="button">Transformar JSON</button>
+                            <button class="button button-secondary" type="button" data-copy-target="json-mapper-output">Copiar resultado</button>
+                            <button class="button button-secondary" id="json-mapper-download" type="button">Baixar JSON</button>
+                        </div>
+                        <p class="tool-message" id="json-mapper-message" role="status"></p>
+                    </section>
+                </section>
+
+                <!-- Datas e agendamentos -->
+                <section class="tool-panel" id="tool-dates" data-tool="dates" aria-labelledby="dates-title" hidden>
+                    <header class="tool-header"><p class="eyebrow">Tempo e automação</p><h1 id="dates-title">Datas e agendamentos</h1><p>Calcule intervalos, ajuste datas e monte expressões cron.</p></header>
+                    <div class="tool-tabs" role="group" aria-label="Operações de datas">
+                        <button class="tab-button is-active" type="button" data-tab-target="dates-difference" aria-controls="dates-difference" aria-pressed="true">Intervalos</button>
+                        <button class="tab-button" type="button" data-tab-target="dates-adjust" aria-controls="dates-adjust" aria-pressed="false">Somar ou subtrair</button>
+                        <button class="tab-button" type="button" data-tab-target="dates-timestamp" aria-controls="dates-timestamp" aria-pressed="false">Timestamps</button>
+                        <button class="tab-button" type="button" data-tab-target="dates-cron" aria-controls="dates-cron" aria-pressed="false">Cron</button>
+                    </div>
+                    <section class="operation-panel" id="dates-difference" aria-labelledby="dates-difference-title">
+                        <h2 class="section-title" id="dates-difference-title">Diferença entre datas</h2>
+                        <form class="surface" id="date-difference-form">
+                            <div class="field-row">
+                                <div class="field"><label for="date-start">Início — horário local</label><input id="date-start" type="datetime-local" required></div>
+                                <div class="field"><label for="date-end">Fim — horário local</label><input id="date-end" type="datetime-local" required></div>
+                            </div>
+                            <button class="button button-primary" type="submit">Calcular intervalo</button>
+                            <div class="field"><label for="date-difference-output">Intervalo em dias, horas e minutos</label><textarea id="date-difference-output" rows="4" readonly></textarea></div>
+                        </form>
+                        <p class="tool-message" id="date-difference-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="dates-adjust" aria-labelledby="dates-adjust-title" hidden>
+                        <h2 class="section-title" id="dates-adjust-title">Somar ou subtrair tempo</h2>
+                        <form class="surface" id="date-adjust-form">
+                            <div class="field"><label for="date-base">Data inicial — horário local</label><input id="date-base" type="datetime-local" required></div>
+                            <div class="field"><label for="date-adjust-operation">Operação</label><select id="date-adjust-operation"><option value="add">Somar</option><option value="subtract">Subtrair</option></select></div>
+                            <div class="field-row">
+                                <div class="field"><label for="date-adjust-days">Dias</label><input id="date-adjust-days" type="number" min="0" step="1" value="0" required></div>
+                                <div class="field"><label for="date-adjust-hours">Horas</label><input id="date-adjust-hours" type="number" min="0" step="1" value="0" required></div>
+                                <div class="field"><label for="date-adjust-minutes">Minutos</label><input id="date-adjust-minutes" type="number" min="0" step="1" value="0" required></div>
+                            </div>
+                            <button class="button button-primary" type="submit">Calcular data</button>
+                            <div class="field"><label for="date-adjust-output">Resultado</label><textarea id="date-adjust-output" rows="4" readonly></textarea></div>
+                        </form>
+                        <p class="tool-message" id="date-adjust-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="dates-timestamp" aria-labelledby="timestamp-title" hidden>
+                        <h2 class="section-title" id="timestamp-title">Converter timestamp</h2>
+                        <form class="surface" id="timestamp-form">
+                            <div class="field"><label for="timestamp-input">Valor de entrada</label><input id="timestamp-input" type="text" placeholder="Ex.: 1700000000" spellcheck="false" required></div>
+                            <div class="field"><label for="timestamp-format">Formato de entrada</label><select id="timestamp-format"><option value="seconds">Unix em segundos</option><option value="milliseconds">Unix em milissegundos</option><option value="iso">Data ISO 8601 com fuso</option></select></div>
+                            <p class="field-hint">Para ISO, informe o fuso: 2026-10-28T14:30:00-03:00 ou 2026-10-28T17:30:00Z.</p>
+                            <div class="action-bar"><button class="button button-primary" type="submit">Converter</button><button class="button button-secondary" id="timestamp-now" type="button">Usar instante atual</button></div>
+                            <div class="field"><label for="timestamp-output">Unix, ISO, UTC e horário local</label><textarea class="code-input" id="timestamp-output" rows="7" readonly></textarea></div>
+                            <button class="button button-secondary" type="button" data-copy-target="timestamp-output">Copiar resultado</button>
+                        </form>
+                        <p class="tool-message" id="timestamp-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="dates-cron" aria-labelledby="cron-title" hidden>
+                        <h2 class="section-title" id="cron-title">Montar agendamento cron</h2>
+                        <form class="surface" id="cron-form">
+                            <div class="field"><label for="cron-mode">Tipo de agendamento</label><select id="cron-mode"><option value="daily">Todos os dias em um horário</option><option value="weekdays">De segunda a sexta em um horário</option><option value="weekly">Uma vez por semana</option><option value="hourly">A cada N horas do relógio</option></select></div>
+                            <div class="field" id="cron-time-field"><label for="cron-time">Horário</label><input id="cron-time" type="time" value="09:00" required></div>
+                            <div class="field" id="cron-weekday-field" hidden>
+                                <label for="cron-weekday">Dia da semana</label>
+                                <select id="cron-weekday" disabled><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+                            </div>
+                            <div class="field" id="cron-interval-field" hidden>
+                                <label for="cron-interval">Intervalo em horas</label>
+                                <select id="cron-interval" disabled><option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option><option value="12">12 horas</option></select>
+                                <p class="field-hint">Os horários partem de 00:00. A cada 2 horas, por exemplo: 00:00, 02:00, 04:00 e assim por diante.</p>
+                            </div>
+                            <button class="button button-primary" type="submit">Gerar cron</button>
+                            <div class="field"><label for="cron-output">Expressão de cinco campos</label><div class="input-action"><input class="code-input" id="cron-output" type="text" readonly><button class="button button-secondary" type="button" data-copy-target="cron-output">Copiar</button></div></div>
+                            <p class="field-hint">Ordem: minuto, hora, dia do mês, mês e dia da semana. O fuso horário é definido no serviço que executará o cron.</p>
+                            <p id="cron-description"></p>
+                        </form>
+                        <p class="tool-message" id="cron-message" role="status"></p>
+                    </section>
+                </section>
+
+                <!-- Extrator e listas -->
+                <section class="tool-panel" id="tool-lists" data-tool="lists" aria-labelledby="lists-title" hidden>
+                    <header class="tool-header"><p class="eyebrow">Extração e conferência</p><h1 id="lists-title">Extrator e listas</h1><p>Encontre dados em textos e descubra diferenças entre listas.</p></header>
+                    <div class="tool-tabs" role="group" aria-label="Operações de listas">
+                        <button class="tab-button is-active" type="button" data-tab-target="lists-extractor" aria-controls="lists-extractor" aria-pressed="true">Extrator</button>
+                        <button class="tab-button" type="button" data-tab-target="lists-compare" aria-controls="lists-compare" aria-pressed="false">Comparador</button>
+                    </div>
+                    <section class="operation-panel" id="lists-extractor" aria-labelledby="extractor-title">
+                        <h2 class="section-title" id="extractor-title">Extrair dados de um texto</h2>
+                        <form id="extractor-form">
+                            <div class="toolbar">
+                                <div class="field"><label for="extractor-type">O que extrair</label><select id="extractor-type"><option value="email">E-mails</option><option value="url">URLs HTTP e HTTPS</option><option value="ipv4">Endereços IPv4</option><option value="custom">Expressão regular</option></select></div>
+                                <label class="checkbox-field"><input id="extractor-unique" type="checkbox" checked>Remover resultados duplicados</label>
+                            </div>
+                            <div class="surface" id="extractor-regex-fields" hidden>
+                                <div class="field">
+                                    <label for="extractor-pattern">Padrão da expressão regular</label>
+                                    <input class="code-input" id="extractor-pattern" type="text" placeholder="\bPED-\d+\b" aria-describedby="extractor-pattern-hint" spellcheck="false" disabled>
+                                    <p class="field-hint" id="extractor-pattern-hint">Digite o padrão sem as barras delimitadoras. Todas as correspondências completas serão extraídas.</p>
+                                </div>
+                                <label class="checkbox-field"><input id="extractor-ignore-case" type="checkbox" disabled>Ignorar maiúsculas e minúsculas</label>
+                            </div>
+                            <div class="tool-grid">
+                                <div class="surface field"><label for="extractor-input">Texto de origem</label><textarea id="extractor-input" rows="14" placeholder="Cole o texto que deseja analisar..." spellcheck="false"></textarea></div>
+                                <div class="surface field"><label for="extractor-output">Resultados — um por linha</label><textarea id="extractor-output" rows="14" readonly></textarea></div>
+                            </div>
+                            <div class="action-bar">
+                                <button class="button button-primary" type="submit">Extrair dados</button>
+                                <button class="button button-secondary" type="button" data-copy-target="extractor-output">Copiar resultado</button>
+                                <button class="button button-secondary" id="extractor-download" type="button">Baixar TXT</button>
+                                <button class="button button-ghost" type="reset">Limpar</button>
+                            </div>
+                        </form>
+                        <p class="tool-message" id="extractor-message" role="status"></p>
+                    </section>
+                    <section class="operation-panel" id="lists-compare" aria-labelledby="list-compare-title" hidden>
+                        <h2 class="section-title" id="list-compare-title">Comparar duas listas</h2>
+                        <p class="section-description">Insira um item por linha em cada lista.</p>
+                        <form id="list-compare-form">
+                            <div class="tool-grid">
+                                <div class="surface field"><label for="list-a">Lista A</label><textarea id="list-a" rows="12" spellcheck="false"></textarea></div>
+                                <div class="surface field"><label for="list-b">Lista B</label><textarea id="list-b" rows="12" spellcheck="false"></textarea></div>
+                            </div>
+                            <div class="toolbar">
+                                <label class="checkbox-field"><input id="list-trim" type="checkbox" checked>Ignorar espaços no início e no fim</label>
+                                <label class="checkbox-field"><input id="list-ignore-case" type="checkbox">Ignorar maiúsculas e minúsculas</label>
+                                <label class="checkbox-field"><input id="list-ignore-empty" type="checkbox" checked>Ignorar linhas vazias</label>
+                            </div>
+                            <div class="action-bar"><button class="button button-primary" type="submit">Comparar listas</button><button class="button button-ghost" type="reset">Limpar</button></div>
+                        </form>
+                        <div class="surface">
+                            <div class="field"><label for="list-result-type">Visualizar resultado</label><select id="list-result-type"><option value="common">Itens em comum</option><option value="only-a">Somente na lista A</option><option value="only-b">Somente na lista B</option><option value="duplicates-a">Duplicados na lista A</option><option value="duplicates-b">Duplicados na lista B</option><option value="union">União sem duplicados</option></select></div>
+                            <div class="field"><label for="list-compare-output">Resultado da comparação</label><textarea id="list-compare-output" rows="10" readonly></textarea></div>
+                            <div class="action-bar"><button class="button button-secondary" type="button" data-copy-target="list-compare-output">Copiar resultado</button><button class="button button-secondary" id="list-download" type="button">Baixar TXT</button></div>
+                        </div>
+                        <p class="tool-message" id="list-compare-message" role="status"></p>
+                    </section>
+                </section>
+            </main>
+            <footer class="workspace-footer"><span>DevKit</span><span>Ferramentas para transformar, comparar e criar.</span></footer>
+        </div>
+    </div>
+    <div class="toast" id="app-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

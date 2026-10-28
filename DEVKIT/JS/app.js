@@ -1,0 +1,354 @@
+// Navegação principal
+
+const navigation = document.querySelector(".tool-navigation");
+const navigationButtons = [...document.querySelectorAll("[data-tool-target]")];
+const toolPanels = [...document.querySelectorAll(".tool-panel[data-tool]")];
+const currentToolName = document.getElementById("current-tool-name");
+
+function selectTool(toolName) {
+    const selectedPanel = toolPanels.find((panel) => panel.dataset.tool === toolName);
+    const selectedButton = navigationButtons.find((button) => button.dataset.toolTarget === toolName);
+
+    if (!selectedPanel || !selectedButton) return;
+
+    navigationButtons.forEach((button) => {
+        const isSelected = button === selectedButton;
+        button.classList.toggle("is-active", isSelected);
+        if (isSelected) {
+            button.setAttribute("aria-current", "true");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+
+    toolPanels.forEach((panel) => {
+        panel.hidden = panel !== selectedPanel;
+    });
+
+    const title = selectedPanel.querySelector("h1")?.textContent.trim() || "Ferramentas";
+    if (currentToolName) currentToolName.textContent = title;
+    document.title = `DevKit — ${title}`;
+}
+
+navigation?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-tool-target]");
+    if (button && navigation.contains(button)) {
+        selectTool(button.dataset.toolTarget);
+    }
+});
+
+// Abas internas
+
+function selectOperation(group, selectedButton) {
+    const toolPanel = group.closest(".tool-panel");
+    const buttons = [...group.querySelectorAll("[data-tab-target]")];
+    const selectedPanel = document.getElementById(selectedButton.dataset.tabTarget);
+
+    if (!toolPanel || !buttons.includes(selectedButton) || !selectedPanel || !toolPanel.contains(selectedPanel)) return;
+
+    buttons.forEach((button) => {
+        const isSelected = button === selectedButton;
+        button.classList.toggle("is-active", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+        const panel = document.getElementById(button.dataset.tabTarget);
+        if (panel && toolPanel.contains(panel)) panel.hidden = !isSelected;
+    });
+}
+
+document.querySelectorAll(".tool-tabs").forEach((group) => {
+    group.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-tab-target]");
+        if (button && group.contains(button)) selectOperation(group, button);
+    });
+    const initialButton = group.querySelector('[aria-pressed="true"]') || group.querySelector("[data-tab-target]");
+    if (initialButton) selectOperation(group, initialButton);
+});
+
+// Formulários aguardam os módulos das ferramentas
+
+document.querySelectorAll(".tool-panel form").forEach((form) => {
+    form.addEventListener("submit", (event) => event.preventDefault());
+});
+
+// Valores visuais iniciais
+
+const initialColor = "#79DC92";
+const initialGradientEnd = "#49335E";
+const colorPicker = document.getElementById("color-picker");
+const colorInput = document.getElementById("color-input");
+const gradientStart = document.getElementById("gradient-start");
+const gradientEnd = document.getElementById("gradient-end");
+
+if (colorPicker) colorPicker.value = initialColor;
+if (colorInput) colorInput.value = initialColor;
+if (gradientStart) gradientStart.value = initialColor;
+if (gradientEnd) gradientEnd.value = initialGradientEnd;
+
+const initialToolButton = navigationButtons.find(
+    (button) => button.getAttribute("aria-current") === "true"
+) || navigationButtons[0];
+
+if (initialToolButton) selectTool(initialToolButton.dataset.toolTarget);
+
+// Atmosfera da gruta
+
+function initializeAtmosphere() {
+    const canvas = document.createElement("canvas");
+    canvas.className = "devkit-atmosphere";
+    canvas.setAttribute("aria-hidden", "true");
+
+    Object.assign(canvas.style, {
+        position: "fixed",
+        inset: "0",
+        width: "100%",
+        height: "100%",
+        display: "block",
+        pointerEvents: "none",
+        zIndex: "10"
+    });
+
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    document.body.appendChild(canvas);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    const palette = [
+        [121, 220, 146],
+        [147, 235, 164],
+        [231, 205, 145],
+        [200, 176, 236]
+    ];
+    const particles = [];
+    const pointer = {
+        targetX: 0, targetY: 0, x: 0, y: 0,
+        opacity: 0, active: false, positioned: false
+    };
+
+    let width = 0;
+    let height = 0;
+    let animationFrame = null;
+    let resizeFrame = null;
+    let previousTime = null;
+    let elapsedTime = 0;
+    let destroyed = false;
+
+    function randomBetween(minimum, maximum) {
+        return minimum + Math.random() * (maximum - minimum);
+    }
+
+    function createParticle(index) {
+        return {
+            anchorX: randomBetween(0.03, 0.97),
+            anchorY: randomBetween(0.04, 0.96),
+            radius: randomBetween(0.7, 1.35),
+            orbitX: randomBetween(12, 36),
+            orbitY: randomBetween(10, 28),
+            speedX: randomBetween(0.1, 0.23),
+            speedY: randomBetween(0.09, 0.2),
+            phaseX: randomBetween(0, Math.PI * 2),
+            phaseY: randomBetween(0, Math.PI * 2),
+            pulsePhase: randomBetween(0, Math.PI * 2),
+            pulseSpeed: randomBetween(0.4, 0.8),
+            color: palette[index % palette.length]
+        };
+    }
+
+    function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const count = width <= 600 ? 14 : Math.min(
+            36, Math.round((width * height) / 55000) + 12
+        );
+        while (particles.length < count) {
+            particles.push(createParticle(particles.length));
+        }
+        particles.length = count;
+    }
+
+    function drawParticle(particle) {
+        const x = particle.anchorX * width +
+            Math.sin(elapsedTime * particle.speedX + particle.phaseX) * particle.orbitX;
+        const y = particle.anchorY * height +
+            Math.cos(elapsedTime * particle.speedY + particle.phaseY) * particle.orbitY;
+        const pulse = 0.5 + Math.sin(
+            elapsedTime * particle.pulseSpeed + particle.pulsePhase
+        ) * 0.5;
+        const opacity = 0.18 + pulse * 0.42;
+        const glowRadius = 12 + particle.radius * 4;
+        const [red, green, blue] = particle.color;
+        const glow = context.createRadialGradient(x, y, 0, x, y, glowRadius);
+
+        glow.addColorStop(0, `rgba(${red}, ${green}, ${blue}, ${opacity * 0.22})`);
+        glow.addColorStop(0.35, `rgba(${red}, ${green}, ${blue}, ${opacity * 0.06})`);
+        glow.addColorStop(1, `rgba(${red}, ${green}, ${blue}, 0)`);
+
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(x, y, glowRadius, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = `rgba(${red}, ${green}, ${blue}, ${opacity})`;
+        context.beginPath();
+        context.arc(x, y, particle.radius, 0, Math.PI * 2);
+        context.fill();
+    }
+
+    function drawPointerLight(delta) {
+        const isActive = pointer.active && finePointer.matches && !reducedMotion.matches;
+        const movementBlend = 1 - Math.exp(-delta * 9);
+        const opacityBlend = 1 - Math.exp(-delta * 5);
+
+        pointer.x += (pointer.targetX - pointer.x) * movementBlend;
+        pointer.y += (pointer.targetY - pointer.y) * movementBlend;
+        pointer.opacity += ((isActive ? 1 : 0) - pointer.opacity) * opacityBlend;
+        if (pointer.opacity < 0.005) return;
+
+        const radius = 75;
+        const glow = context.createRadialGradient(
+            pointer.x, pointer.y, 0, pointer.x, pointer.y, radius
+        );
+        glow.addColorStop(0, `rgba(242, 220, 164, ${pointer.opacity * 0.055})`);
+        glow.addColorStop(0.35, `rgba(231, 205, 145, ${pointer.opacity * 0.025})`);
+        glow.addColorStop(1, "rgba(231, 205, 145, 0)");
+
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = `rgba(249, 231, 179, ${pointer.opacity * 0.75})`;
+        context.beginPath();
+        context.arc(pointer.x, pointer.y, 1.2, 0, Math.PI * 2);
+        context.fill();
+    }
+
+    function render(delta = 0) {
+        context.clearRect(0, 0, width, height);
+        particles.forEach(drawParticle);
+        drawPointerLight(delta);
+    }
+
+    function animate(timestamp) {
+        animationFrame = null;
+        if (destroyed || document.hidden || reducedMotion.matches) return;
+
+        const delta = previousTime === null ? 0 : Math.min(
+            (timestamp - previousTime) / 1000, 0.05
+        );
+        previousTime = timestamp;
+        elapsedTime += delta;
+        render(delta);
+        animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function stopAnimation() {
+        if (animationFrame !== null) {
+            window.cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+        }
+        previousTime = null;
+    }
+
+    function updateAnimationState() {
+        stopAnimation();
+        if (destroyed || document.hidden) return;
+        if (reducedMotion.matches) {
+            pointer.active = false;
+            pointer.opacity = 0;
+            render();
+            return;
+        }
+        animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function handlePointerMove(event) {
+        if (!finePointer.matches || reducedMotion.matches || event.pointerType !== "mouse") return;
+
+        pointer.targetX = event.clientX;
+        pointer.targetY = event.clientY;
+        if (!pointer.positioned) {
+            pointer.x = event.clientX;
+            pointer.y = event.clientY;
+            pointer.positioned = true;
+        }
+        pointer.active = true;
+    }
+
+    function hidePointerLight() {
+        pointer.active = false;
+        pointer.positioned = false;
+    }
+
+    function handlePointerCapabilityChange() {
+        hidePointerLight();
+    }
+
+    function handleVisibilityChange() {
+        hidePointerLight();
+        pointer.opacity = 0;
+        updateAnimationState();
+    }
+
+    function handleResize() {
+        if (resizeFrame !== null) return;
+        resizeFrame = window.requestAnimationFrame(() => {
+            resizeFrame = null;
+            if (destroyed) return;
+            resizeCanvas();
+            if (reducedMotion.matches) render();
+        });
+    }
+
+    function handlePageHide(event) {
+        stopAnimation();
+        if (!event.persisted) destroy();
+    }
+
+    function handlePageShow() {
+        if (destroyed) return;
+        resizeCanvas();
+        updateAnimationState();
+    }
+
+    function destroy() {
+        destroyed = true;
+        stopAnimation();
+
+        if (resizeFrame !== null) {
+            window.cancelAnimationFrame(resizeFrame);
+            resizeFrame = null;
+        }
+
+        window.removeEventListener("resize", handleResize);
+        window.removeEventListener("blur", hidePointerLight);
+        window.removeEventListener("pagehide", handlePageHide);
+        window.removeEventListener("pageshow", handlePageShow);
+        document.removeEventListener("pointermove", handlePointerMove);
+        document.documentElement.removeEventListener("pointerleave", hidePointerLight);
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+        reducedMotion.removeEventListener("change", updateAnimationState);
+        finePointer.removeEventListener("change", handlePointerCapabilityChange);
+        canvas.remove();
+    }
+
+    document.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", hidePointerLight);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("blur", hidePointerLight);
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pageshow", handlePageShow);
+    reducedMotion.addEventListener("change", updateAnimationState);
+    finePointer.addEventListener("change", handlePointerCapabilityChange);
+
+    resizeCanvas();
+    updateAnimationState();
+}
+
+initializeAtmosphere();
