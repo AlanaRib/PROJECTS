@@ -1,6 +1,7 @@
 import { initializeColorStudio } from "./TOOLS/colors.js";
 import { initializeTextEncoder } from "./TOOLS/encoder.js";
 import { initializeJsonWorkspace } from "./TOOLS/json.js";
+import { initializeDates } from "./TOOLS/dates.js";
 
 // Temas das ferramentas
 
@@ -807,6 +808,7 @@ initializeVisualValues();
 initializeColorStudio();
 initializeTextEncoder();
 initializeJsonWorkspace();
+initializeDates();
 
 const initialToolButton = navigationButtons.find(
     (button) => button.getAttribute("aria-current") === "true"
