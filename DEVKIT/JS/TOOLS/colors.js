@@ -1,3 +1,5 @@
+import { copyText, showMessage } from "../utils.js";
+
 // Conversão de cores sem transparência
 
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
@@ -100,35 +102,6 @@ export function formatColor(channels) {
     };
 }
 
-// Área de transferência
-
-async function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return;
-        } catch {
-            // Alternativa para ambientes sem permissão de clipboard.
-        }
-    }
-
-    const previousFocus = document.activeElement;
-    const temporary = document.createElement("textarea");
-    temporary.value = text;
-    temporary.readOnly = true;
-    temporary.style.cssText = "position:fixed;left:-9999px;top:0;";
-    document.body.appendChild(temporary);
-
-    try {
-        temporary.focus();
-        temporary.select();
-        if (!document.execCommand("copy")) throw new Error("Cópia indisponível.");
-    } finally {
-        temporary.remove();
-        previousFocus?.focus({ preventScroll: true });
-    }
-}
-
 // Controles do Color Studio
 
 export function initializeColorStudio() {
@@ -152,9 +125,7 @@ export function initializeColorStudio() {
     if (resultsTitle) resultsTitle.textContent = "Valores da cor";
 
     function message(id, text = "", status = "success") {
-        const element = get(id);
-        element.textContent = text;
-        element.dataset.status = status;
+        return showMessage(get(id), text, status);
     }
 
     function applyColor(value, announce = false) {
@@ -239,3 +210,4 @@ export function initializeColorStudio() {
     applyColor(input.value || picker.value);
     applyGradient();
 }
+

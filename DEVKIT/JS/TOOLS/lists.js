@@ -1,3 +1,5 @@
+import { copyText, downloadText, showMessage } from "../utils.js";
+
 // Extração executada em Worker para limitar o tempo de regex personalizadas.
 function extractionWorker() {
     self.onmessage = ({ data }) => {
@@ -104,36 +106,6 @@ function compareLists(textA, textB, options) {
     };
 }
 
-async function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-        try { await navigator.clipboard.writeText(text); return; } catch {}
-    }
-    const field = document.createElement("textarea");
-    const active = document.activeElement;
-    field.value = text;
-    field.style.cssText = "position:fixed;opacity:0;pointer-events:none;";
-    document.body.appendChild(field);
-    try {
-        field.select();
-        if (!document.execCommand("copy")) throw new Error("Falha ao copiar.");
-    } finally {
-        field.remove();
-        active?.focus({ preventScroll: true });
-    }
-}
-
-function downloadText(text, filename) {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    try { link.click(); } finally {
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-}
-
 export function initializeLists() {
     const panel = document.getElementById("tool-lists");
     if (!panel || panel.dataset.listsInitialized === "true") return;
@@ -156,9 +128,7 @@ export function initializeLists() {
     let revision = 0;
 
     function message(id, text = "", error = false) {
-        const element = get(id);
-        element.textContent = text;
-        element.dataset.state = error ? "error" : "success";
+        return showMessage(get(id), text, error);
     }
 
     function updateButtons() {
@@ -309,3 +279,4 @@ export function initializeLists() {
     syncRegexFields();
     updateButtons();
 }
+

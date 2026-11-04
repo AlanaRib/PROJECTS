@@ -1,3 +1,5 @@
+import { copyText, downloadJson, showMessage } from "../utils.js";
+
 // Leitura e comparação de JSON
 
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -216,50 +218,6 @@ export function mapJson(source, rules) {
     return result;
 }
 
-// Cópia e download
-
-async function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return;
-        } catch {
-            // Alternativa para ambientes sem permissão de clipboard.
-        }
-    }
-
-    const previousFocus = document.activeElement;
-    const temporary = document.createElement("textarea");
-    temporary.value = text;
-    temporary.readOnly = true;
-    temporary.style.cssText = "position:fixed;left:-9999px;top:0;";
-    document.body.appendChild(temporary);
-
-    try {
-        temporary.focus();
-        temporary.select();
-        if (!document.execCommand("copy")) throw new Error("Cópia indisponível.");
-    } finally {
-        temporary.remove();
-        previousFocus?.focus({ preventScroll: true });
-    }
-}
-
-function downloadJson(text, filename) {
-    const blob = new Blob([text], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    try {
-        link.click();
-    } finally {
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-}
-
 // Controles do JSON Workspace
 
 export function initializeJsonWorkspace() {
@@ -281,8 +239,7 @@ export function initializeJsonWorkspace() {
     const copying = new Set();
 
     function message(id, text = "", status = "success") {
-        get(id).textContent = text;
-        get(id).dataset.status = status;
+        return showMessage(get(id), text, status);
     }
 
     function updateButtons() {
@@ -465,3 +422,4 @@ export function initializeJsonWorkspace() {
     refreshRows();
     updateButtons();
 }
+

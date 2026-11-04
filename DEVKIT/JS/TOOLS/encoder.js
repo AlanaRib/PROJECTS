@@ -1,3 +1,5 @@
+import { copyText, showMessage } from "../utils.js";
+
 // Conversões de texto em UTF-8
 
 function encodeUtf8(text) {
@@ -99,35 +101,6 @@ export function convertText(text, format, direction) {
         : Array.from(bytes, (byte) => byte.toString(2).padStart(8, "0")).join(" ");
 }
 
-// Área de transferência
-
-async function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return;
-        } catch {
-            // Alternativa para ambientes sem permissão de clipboard.
-        }
-    }
-
-    const previousFocus = document.activeElement;
-    const temporary = document.createElement("textarea");
-    temporary.value = text;
-    temporary.readOnly = true;
-    temporary.style.cssText = "position:fixed;left:-9999px;top:0;";
-    document.body.appendChild(temporary);
-
-    try {
-        temporary.focus();
-        temporary.select();
-        if (!document.execCommand("copy")) throw new Error("Cópia indisponível.");
-    } finally {
-        temporary.remove();
-        previousFocus?.focus({ preventScroll: true });
-    }
-}
-
 // Controles do Text Encoder
 
 export function initializeTextEncoder() {
@@ -147,8 +120,7 @@ export function initializeTextEncoder() {
     let copying = false;
 
     function message(text = "", status = "success") {
-        feedback.textContent = text;
-        feedback.dataset.status = status;
+        return showMessage(feedback, text, status);
     }
 
     function updateButtons() {
@@ -215,3 +187,4 @@ export function initializeTextEncoder() {
 
     updateButtons();
 }
+

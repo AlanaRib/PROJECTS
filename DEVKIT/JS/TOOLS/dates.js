@@ -1,3 +1,5 @@
+import { copyText, showMessage } from "../utils.js";
+
 // Validação e conversão de datas
 
 const DAY = 86400000;
@@ -187,33 +189,6 @@ export function buildCron(mode, time, weekday, interval) {
     };
 }
 
-// Área de transferência
-
-async function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return;
-        } catch {
-            // Alternativa sem permissão de clipboard.
-        }
-    }
-    const previousFocus = document.activeElement;
-    const temporary = document.createElement("textarea");
-    temporary.value = text;
-    temporary.readOnly = true;
-    temporary.style.cssText = "position:fixed;left:-9999px;top:0;";
-    document.body.appendChild(temporary);
-    try {
-        temporary.focus();
-        temporary.select();
-        if (!document.execCommand("copy")) throw new Error("Cópia indisponível.");
-    } finally {
-        temporary.remove();
-        previousFocus?.focus({ preventScroll: true });
-    }
-}
-
 // Controles de datas e agendamentos
 
 export function initializeDates() {
@@ -224,8 +199,7 @@ export function initializeDates() {
     const copying = new Set();
 
     function message(id, text = "", status = "success") {
-        get(id).textContent = text;
-        get(id).dataset.status = status;
+        return showMessage(get(id), text, status);
     }
 
     function updateButtons() {
@@ -373,3 +347,4 @@ export function initializeDates() {
     configureCron();
     updateButtons();
 }
+
