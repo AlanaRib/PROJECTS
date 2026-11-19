@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ecossistema de Bugs</title>
+    <link rel="stylesheet" href="./CSS/style.css">
+    <script type="module" src="./JS/app.js"></script>
+</head>
+<body>
+    <main class="ecossistema">
+        <h1>Ecossistema de Bugs</h1>
+
+        <div class="area-trabalho">
+            <section class="editor" aria-labelledby="arquivo-ativo">
+                <header class="abas">
+                    <h2 id="arquivo-ativo">terrario.js</h2>
+                </header>
+
+                <canvas id="terrario" width="720" height="420" aria-label="Área do terrário">
+                    Seu navegador não oferece suporte a Canvas.
+                </canvas>
+
+                <section class="controles" aria-label="Controles do terrário">
+                    <button type="button" data-especie="loop" disabled>Soltar besouro</button>
+                    <button type="button" data-especie="fantasma" disabled>Soltar mariposa</button>
+                    <button type="button" data-especie="nan" disabled>Soltar aranha</button>
+                    <button type="button" data-especie="indice" disabled>Soltar formiga</button>
+                    <button type="button" id="limpar-terrario" disabled>Limpar</button>
+                </section>
+
+                <footer class="barra-status">
+                    <p id="populacao" role="status">0 / 30 criaturas</p>
+                </footer>
+            </section>
+
+            <section class="editor painel-codigo" aria-labelledby="titulo-terminal">
+                <header class="abas">
+                    <h2 id="titulo-terminal">Terminal</h2>
+                </header>
+
+                <div class="controles selecao-erros" role="group" aria-label="Erros disponíveis">
+                    <button type="button" data-abrir-erro aria-controls="terminal-loop" aria-expanded="false">Loop infinito</button>
+                    <button type="button" data-abrir-erro aria-controls="terminal-fantasma" aria-expanded="false">Variável indefinida</button>
+                    <button type="button" data-abrir-erro aria-controls="terminal-nan" aria-expanded="false">NaN nos cálculos</button>
+                    <button type="button" data-abrir-erro aria-controls="terminal-indice" aria-expanded="false">Índice fora do limite</button>
+                </div>
+
+                <div class="terminal-saida">
+                    <section class="entrada-terminal" id="terminal-loop" aria-labelledby="titulo-loop" hidden>
+                        <div class="trecho-terminal">
+                            <h3 id="titulo-loop">Loop infinito</h3>
+                            <pre><code><mark class="linha-destaque"><span class="codigo-palavra">while</span> (<span class="codigo-valor">true</span>) {</mark>
+    <span class="codigo-comentario">// Repete o corpo do laço.</span>
+}</code></pre>
+                        </div>
+
+                        <details class="informativo">
+                            <summary>Entenda o erro</summary>
+                            <ul>
+                                <li><strong>Como funciona.</strong> O <kbd>while</kbd> verifica a condição antes de cada volta. Como a condição é sempre <kbd>true</kbd>, ele continua repetindo. Neste exemplo, também não há um <kbd>break</kbd> para sair.</li>
+                                <li><strong>Onde dá problema.</strong> Se esse laço rodar na thread principal do navegador, a página deixa de responder porque o navegador não consegue processar cliques nem desenhar a próxima tela.</li>
+                                <li><strong>Como corrigir.</strong> Use uma condição que possa virar <kbd>false</kbd>, como <kbd>tentativas &lt; 3</kbd>, e incremente <kbd>tentativas</kbd> a cada volta.</li>
+                                <li><strong>No terrário.</strong> O besouro repete a mesma órbita até você limpar a simulação.</li>
+                            </ul>
+                        </details>
+                    </section>
+
+                    <section class="entrada-terminal" id="terminal-fantasma" aria-labelledby="titulo-fantasma" hidden>
+                        <div class="trecho-terminal">
+                            <h3 id="titulo-fantasma">Variável indefinida</h3>
+                            <pre><code><span class="codigo-palavra">let</span> mensagem;
+
+<mark class="linha-destaque">console.log(mensagem);</mark> <span class="codigo-comentario">// undefined</span></code></pre>
+                        </div>
+
+                        <details class="informativo">
+                            <summary>Entenda o erro</summary>
+                            <ul>
+                                <li><strong>Como funciona.</strong> <kbd>let mensagem;</kbd> cria a variável. Como nenhum valor foi atribuído, ler <kbd>mensagem</kbd> depois dessa linha devolve <kbd>undefined</kbd>.</li>
+                                <li><strong>Onde dá problema.</strong> Imprimir esse valor funciona. O erro aparece se o programa espera um texto e tenta, por exemplo, acessar <kbd>mensagem.length</kbd>. Isso gera um <kbd>TypeError</kbd>.</li>
+                                <li><strong>Como corrigir.</strong> Inicialize com <kbd>let mensagem = "";</kbd> se um texto vazio fizer sentido. Se a ausência do valor for esperada, trate esse caso antes de usar a variável.</li>
+                                <li><strong>No terrário.</strong> A mariposa alterna a transparência para representar um valor ausente.</li>
+                            </ul>
+                        </details>
+                    </section>
+
+                    <section class="entrada-terminal" id="terminal-nan" aria-labelledby="titulo-nan" hidden>
+                        <div class="trecho-terminal">
+                            <h3 id="titulo-nan">NaN nos cálculos</h3>
+                            <pre><code>const preco = Number("R$ 12");
+const total = preco * 2;
+console.log(total); // NaN</code></pre>
+                        </div>
+
+                        <details class="informativo">
+                            <summary>Entenda o erro</summary>
+                            <ul>
+                                <li><strong>Como funciona.</strong> Number("R$ 12") devolve NaN. A multiplicação usa esse valor inválido e também devolve NaN. Valide a entrada com Number.isFinite(preco) antes de calcular.</li>
+                                <li><strong>No terrário.</strong> A aranha deixa um fio para representar a propagação do valor inválido.</li>
+                            </ul>
+                        </details>
+                    </section>
+
+                    <section class="entrada-terminal" id="terminal-indice" aria-labelledby="titulo-indice" hidden>
+                        <div class="trecho-terminal">
+                            <h3 id="titulo-indice">Índice fora do limite</h3>
+                            <pre><code>const itens = ["a", "b"];
+const item = itens[2]; // undefined
+console.log(item.length); // TypeError</code></pre>
+                        </div>
+
+                        <details class="informativo">
+                            <summary>Entenda o erro</summary>
+                            <ul>
+                                <li><strong>Como funciona.</strong> Os índices válidos são 0 e 1. A leitura de itens[2] devolve undefined. Acessar length nesse valor lança TypeError. Confira se o índice é um inteiro entre zero e itens.length - 1.</li>
+                                <li><strong>No terrário.</strong> As formigas seguem em fila e a líder dá um passo no vazio.</li>
+                            </ul>
+                        </details>
+                    </section>
+                </div>
+            </section>
+        </div>
+
+        <noscript>Ative o JavaScript para usar o terrário.</noscript>
+    </main>
+</body>
+</html>

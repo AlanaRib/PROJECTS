@@ -1,0 +1,310 @@
+:root {
+    color-scheme: dark;
+    font-family: "IBM Plex Mono", Consolas, monospace;
+    background: #17191d;
+    color: #e6e8ed;
+    --linha: #373b43;
+    --cobre: #ce9a79;
+    --salvia: #a9bda6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220'%3E%3Cpath fill='none' stroke='%23788697' stroke-opacity='.5' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='.1 5.5' d='M100 70C62 70 48 97 50 135C52 168 73 192 100 196C127 192 148 168 150 135C152 97 138 70 100 70ZM100 83V185M75 77C65 60 78 46 100 46C122 46 135 60 125 77M83 49L74 29L62 22M117 49L126 29L138 22M57 94L31 78L18 86M143 94L169 78L182 86M50 123L24 124L12 138M150 123L176 124L188 138M56 157L34 174L29 191M144 157L166 174L171 191'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right clamp(0.75rem, 3vw, 3rem) bottom 0.75rem;
+    background-size: clamp(8rem, 20vw, 17rem) auto;
+}
+
+.ecossistema {
+    width: min(100%, 100rem);
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.ecossistema h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    font-weight: 600;
+}
+
+.editor {
+    overflow: hidden;
+    border: 1px solid var(--linha);
+    border-radius: 0.5rem;
+    background: #22252b;
+}
+
+.abas {
+    border-bottom: 1px solid var(--linha);
+}
+
+.abas h2 {
+    display: inline-block;
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border-top: 2px solid var(--cobre);
+    border-right: 1px solid var(--linha);
+    background: #1d2025;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+#terrario {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 12 / 7;
+    background: radial-gradient(circle, #343942 1px, transparent 1px) 0 0 / 20px 20px #1d2025;
+}
+
+.controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-top: 1px solid var(--linha);
+}
+
+.controles button {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--linha);
+    border-radius: 0.25rem;
+    background: #292d34;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.controles button[data-especie="loop"] {
+    color: #dfaa86;
+}
+
+.controles button[data-especie="fantasma"] {
+    color: #c5b6ea;
+}
+
+.controles button[data-especie="nan"] {
+    color: #e0a5b5;
+}
+
+.controles button[data-especie="indice"] {
+    color: #a9c8ef;
+}
+
+.controles button:not(:disabled):hover {
+    background: #343943;
+}
+
+.controles button:focus-visible {
+    outline: 2px solid var(--cobre);
+    outline-offset: 2px;
+}
+
+.controles button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.barra-status {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.45rem 0.75rem;
+    border-top: 1px solid var(--linha);
+    background: #24272e;
+    color: #b5bdc9;
+    font-size: 0.75rem;
+}
+
+#populacao {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 36rem) {
+    .controles button {
+        flex: 1 1 auto;
+    }
+}
+
+.area-trabalho {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+@media (min-width: 56rem) {
+    .ecossistema {
+        padding: 1rem clamp(1rem, 2vw, 2rem);
+    }
+
+    .area-trabalho {
+        grid-template-columns: minmax(0, 3fr) minmax(21rem, 2fr);
+        align-items: start;
+    }
+
+    #terrario {
+        max-height: max(9rem, calc(100dvh - 13rem));
+    }
+
+    .painel-codigo {
+        display: flex;
+        flex-direction: column;
+        max-height: max(12rem, calc(100dvh - 5rem));
+    }
+
+    .painel-codigo .terminal-saida {
+        min-height: min(7rem, 20dvh);
+        overflow: auto;
+    }
+}
+
+.selecao-erros {
+    border-top: 0;
+    border-bottom: 1px solid var(--linha);
+}
+
+.selecao-erros button[aria-expanded="true"] {
+    border-color: var(--cobre);
+    color: #dfaa86;
+}
+
+.terminal-saida {
+    min-height: 7rem;
+    background: #1d2025;
+}
+
+.entrada-terminal:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+}
+
+.entrada-terminal:not([hidden]) ~ .entrada-terminal:not([hidden]) {
+    border-top: 1px solid var(--linha);
+}
+
+.trecho-terminal {
+    min-width: 0;
+}
+
+.trecho-terminal h3 {
+    margin: 0;
+    padding: 0.75rem 0.875rem 0;
+    color: #b5bdc9;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.painel-codigo .informativo {
+    min-width: 0;
+    border-inline-start: 1px solid var(--linha);
+    background: #22252b;
+}
+
+.painel-codigo pre {
+    overflow-x: auto;
+    margin: 0;
+    padding: 1rem 0;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    tab-size: 4;
+}
+
+.painel-codigo code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    padding-inline: 0.875rem;
+    font: inherit;
+}
+
+.linha-destaque {
+    background: #313641;
+    color: inherit;
+}
+
+.codigo-palavra {
+    color: #dfaa86;
+}
+
+.codigo-valor {
+    color: #c5b6ea;
+}
+
+.codigo-comentario {
+    color: var(--salvia);
+}
+
+.painel-codigo details {
+    color: #c5cbd5;
+    font-size: 0.875rem;
+    line-height: 1.65;
+}
+
+.painel-codigo summary {
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.25rem;
+    color: #e6e8ed;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.painel-codigo summary::marker {
+    color: var(--cobre);
+}
+
+.painel-codigo summary:focus-visible {
+    outline: 2px solid var(--cobre);
+    outline-offset: -3px;
+}
+
+.painel-codigo details ul {
+    margin: 0;
+    padding: 0.75rem 0.875rem 1rem 2rem;
+    border-top: 1px solid var(--linha);
+}
+
+.painel-codigo details li + li {
+    margin-top: 0.75rem;
+}
+
+.painel-codigo details li::marker {
+    color: var(--salvia);
+}
+
+.painel-codigo details strong {
+    color: #e6e8ed;
+}
+
+.painel-codigo details kbd {
+    padding: 0.08em 0.25em;
+    border-radius: 0.2rem;
+    background: #313641;
+    color: #c5b6ea;
+    font: inherit;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 50rem) {
+    .ecossistema {
+        padding-bottom: 8rem;
+    }
+
+    .entrada-terminal:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .painel-codigo .informativo {
+        border-inline-start: 0;
+        border-top: 1px solid var(--linha);
+    }
+}
