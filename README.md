@@ -1,52 +1,78 @@
-# PROJECTS
+# PROJECTS — Laboratório de Desenvolvimento
 
-Projetos pessoais de **Alana Cristina de Moraes Ribeiro**, desenvolvidos para transformar necessidades do dia a dia em soluções práticas e aprofundar conhecimentos em tecnologia.
+Um espaço dedicado à experimentação, ao desenvolvimento de soluções e à exploração criativa da tecnologia.
 
-Este repositório reúne projetos voltados a desenvolvimento web, automação de processos, integração de sistemas e ferramentas de apoio à rotina de TI.
+Este repositório reúne meus projetos pessoais, desenvolvidos a partir de necessidades reais, curiosidades técnicas e ideias que transformam programação em experiências interativas.
+
+---
 
 ## Projetos
 
-| Projeto | Proposta | Tecnologias | Estado |
-| --- | --- | --- | --- |
-| [DevKit](./DEVKIT/) | Bancada de ferramentas para cores, texto, JSON, datas e listas, em uma única página com atmosfera de gruta-jardim fantástica. | HTML, CSS e JavaScript com ES Modules e Canvas | Estrutura visual e navegação em desenvolvimento |
+### DevKit — Sua bancada digital
 
-### DevKit
+Uma coleção de ferramentas para simplificar a rotina de desenvolvimento, manipulação de dados e automação, reunidas em uma interface inspirada em um observatório astronômico.
 
-A versão atual contém a interface das cinco ferramentas, navegação entre painéis e abas, layout responsivo, vagalumes e luz suave acompanhando o mouse. A animação respeita a preferência por movimento reduzido e pausa quando a aba fica oculta.
+**Funcionalidades:**
 
-**As operações das ferramentas ainda não foram implementadas.** Conversões, cálculos, cópia, downloads e persistência ficam para as próximas etapas. Os assets decorativos também serão adicionados depois.
+- Conversão de cores e geração de gradientes.
+- Codificação e decodificação de textos.
+- Edição, comparação e mapeamento de estruturas JSON.
+- Manipulação de datas, timestamps e expressões CRON.
+- Extração de informações e comparação de listas.
 
-#### Executar localmente
+**Tecnologias:** HTML, CSS, JavaScript, Canvas API, Web Workers e ES Modules.
 
-1. Abra a pasta do repositório no VS Code.
-2. Com a extensão **Live Server**, abra `DEVKIT/index.html` usando **Open with Live Server**.
+**Status:** Funcional, sujeito a melhorias.
 
-Não é necessário instalar pacotes ou executar uma etapa de build. Use um servidor HTTP local, pois o JavaScript é carregado como módulo.
+[Explorar projeto](./DEVKIT/)
 
-#### Arquivos atuais
+---
 
-| Arquivo | Responsabilidade |
+### Ecossistema de Bugs
+
+E se erros de programação fossem criaturas vivas?
+
+O Ecossistema de Bugs é um terrário digital interativo no qual cada criatura representa um comportamento ou problema de software. Seus movimentos, características e interações traduzem conceitos abstratos da programação em experiências visuais.
+
+| Criatura | Conceito representado |
 | --- | --- |
-| `DEVKIT/index.html` | Estrutura da página, painéis e formulários |
-| `DEVKIT/CSS/style.css` | Tema, responsividade e encaixes para futuros assets |
-| `DEVKIT/JS/app.js` | Navegação, abas e efeitos de atmosfera |
+| Besouro | Loop infinito |
+| Mariposa | Variável indefinida |
+| Aranha | NaN e propagação de valores inválidos |
+| Formigas | Índice fora dos limites |
+| Grilos | Condição de corrida |
+| Lagarta | Vazamento de memória |
 
-## Organização
+O projeto combina simulação comportamental, animações em tempo real e explicações técnicas acompanhadas de exemplos de código.
 
-Cada projeto terá sua própria pasta e documentação, incluindo:
+**Tecnologias:** HTML, CSS, JavaScript, Canvas API e ES Modules.
 
-- O problema que resolve e sua proposta.
-- Funcionalidades implementadas.
-- Tecnologias utilizadas.
-- Instruções de instalação e execução.
-- Limitações conhecidas e estado de desenvolvimento.
+**Status:** Em desenvolvimento e expansão.
 
-## Manutenção da documentação
+[Explorar projeto](./ECOSSISTEMA/)
 
-A cada novo projeto, este README será atualizado com sua apresentação e o link para sua pasta. Mudanças relevantes nas funcionalidades, tecnologias ou formas de execução também serão refletidas na documentação correspondente.
+---
 
-## Autoria
+## Sobre o desenvolvimento
 
-**Alana Cristina de Moraes Ribeiro**
+Os projetos deste repositório exploram diferentes áreas e conceitos:
 
-[Perfil no GitHub](https://github.com/AlanaRib)
+- Desenvolvimento de interfaces interativas.
+- Arquitetura modular e separação de responsabilidades.
+- Algoritmos e estruturas de dados.
+- Automação e produtividade.
+- Processamento e transformação de informações.
+- Programação criativa e visualização de conceitos.
+- Design de interfaces e experiência do usuário.
+
+## Filosofia
+
+Nem todo projeto precisa nascer de um problema complexo. Alguns existem para facilitar pequenas tarefas, outros para responder perguntas, experimentar possibilidades ou simplesmente descobrir novas formas de utilizar a tecnologia.
+
+Este repositório é um espaço para todas essas ideias.
+
+---
+
+**Desenvolvido por Alana Ribeiro.**
+
+[GitHub](https://github.com/AlanaRib)
