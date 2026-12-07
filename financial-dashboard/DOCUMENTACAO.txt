@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Resumo funcional | v0.1 | 07/12/2026
+Resumo funcional e visual | v0.2 | 07/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -117,7 +117,8 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
   despesas por categoria, faturas/limites, investimentos e metas.
 - Filtros por período, sem reiniciar saldo.
 - Projeção das despesas recorrentes e parcelas futuras.
-- Identidade visual, nome definitivo e layout ainda não definidos.
+- Direção visual inicial definida na seção 13; nome definitivo e layout
+  ainda em aberto.
 
 12. FORA DO ESCOPO INICIAL / REAVALIAR
 - Simulador de compras, cancelamento de assinaturas e cenários hipotéticos:
@@ -128,6 +129,38 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 - Validar cotas gratuitas e disponibilidade da hospedagem; não habilitar
   serviços pagos sem decisão expressa.
 
+13. IDENTIDADE VISUAL
+- Mascote aprovado: sapinho professor em pixel art, com óculos redondos,
+  expressão tímida e simpática, colete marrom, gola clara e pequenos livros.
+  Preservar a aparência do conceito aprovado e seu jeito meio "tadinho".
+  Livros são acessórios do personagem, não o tema predominante da aplicação.
+- Tema: habitat de sapo, com vitórias-régias (lily pads), flores aquáticas,
+  água, juncos, pedrinhas, girinos, libélulas e vagalumes. Evitar excesso
+  de elementos escolares, financeiros ou estética dark academia.
+- Linguagem visual: pixel art também nos demais elementos da interface
+  (ícones, ornamentos, contornos, barras e cenário), sem prejudicar
+  a leitura dos dados financeiros. Estilo cozy como ponto de partida.
+- Tipografia: Nunito (opção A), não pixelada, para testar inicialmente.
+  Se não agradar, substituir por DM Sans (opção C). Fontes gratuitas.
+- Paleta inicial proposta, a validar na prática:
+  Creme #FAF1E6; areia #E8D8BF; verde sapinho #B8C568;
+  verde vitória-régia #74854B; verde profundo #43563D; marrom #493329.
+  Complementares: água #92B8B3; lótus #E9A49F; terracota #AF6952;
+  vagalume #EDBD65; lavanda #A39AB8; azul lago #628E9D.
+- Mascote reativo ao progresso financeiro: expressões e reações positivas
+  conforme metas atingidas, saldo livre e rendimentos. Não transformar
+  dificuldades financeiras em punição ou tristeza permanente do personagem.
+- Animações futuras: spritesheets e CSS/JavaScript, sem custo adicional.
+  Exemplos a avaliar: piscar, respirar, ler, cochilar, comemorar metas,
+  reagir a investimentos e interagir com o habitat.
+- Possibilidade de evolução decorativa do habitat, a avaliar futuramente.
+- Paleta, composição, intensidade das decorações e demais detalhes serão
+  ajustados iterativamente durante a implementação, não tratados como
+  decisões visuais definitivas.
+- Nome final do projeto ainda em aberto; branch financial-dashboard é
+  provisória. Nenhuma alteração de nome ou hospedagem nesta revisão.
+
 STATUS
-Documentação inicial de requisitos. Nenhuma aplicação implementada.
-Próxima etapa: completar documentação funcional e, depois, identidade visual.
+Documentação inicial de requisitos e direção visual. Nenhuma aplicação
+implementada. Próxima etapa prevista: iniciar o código em 08/12/2026,
+testando a identidade visual durante o desenvolvimento.
