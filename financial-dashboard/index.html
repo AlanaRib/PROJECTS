@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./CSS/theme.css">
   <link rel="stylesheet" href="./CSS/base.css">
   <link rel="stylesheet" href="./CSS/layout.css">
+  <link rel="stylesheet" href="./CSS/components.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
@@ -109,7 +110,35 @@
             </section>
           </div>
         </section>
-        <section id="accounts" class="module-view"><h2>Contas</h2><p>Módulo em preparação.</p></section>
+        <section id="accounts" class="module-view" aria-labelledby="accounts-heading">
+          <div class="module-toolbar">
+            <div><h2 id="accounts-heading">Minhas contas</h2><p class="muted">Organize onde seu dinheiro está.</p></div>
+            <button id="account-add" type="button">+ Nova conta</button>
+          </div>
+          <div class="account-overview">
+            <div class="account-stat"><p class="muted">Saldo inicial das contas ativas</p><strong id="account-total">—</strong></div>
+            <div class="account-stat"><p class="muted">Contas ativas</p><strong id="account-count">—</strong></div>
+          </div>
+          <p class="demo-notice">Estes são os saldos iniciais cadastrados, não os saldos atuais. As movimentações serão integradas na próxima etapa.</p>
+          <div class="module-toolbar" style="margin-top:20px;margin-bottom:0">
+            <div><label for="account-filter">Mostrar</label> <select id="account-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
+            <button id="account-refresh" type="button" class="button-secondary">Atualizar</button>
+          </div>
+          <p id="accounts-status" class="component-status" role="status" aria-live="polite"></p>
+          <div id="account-list" class="account-grid"></div>
+          <dialog id="account-dialog" class="component-dialog" aria-labelledby="account-dialog-title">
+            <h2 id="account-dialog-title">Nova conta</h2>
+            <form id="account-form" class="component-form">
+              <label for="account-name">Nome da conta</label><input id="account-name" name="name" maxlength="120" required>
+              <label for="account-type">Tipo de conta</label><select id="account-type" name="type" required></select>
+              <label for="account-balance">Saldo inicial (R$)</label><input id="account-balance" name="initial_balance" inputmode="decimal" placeholder="0,00" required>
+              <label for="account-date">Data de referência do saldo</label><input id="account-date" name="balance_start_date" type="date" required>
+              <p class="muted">Informe o saldo existente na data escolhida. Não inclua novamente movimentações anteriores a essa referência.</p>
+              <p id="account-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button id="account-cancel" type="button" class="button-secondary">Cancelar</button><button id="account-save" type="submit">Salvar conta</button></div>
+            </form>
+          </dialog>
+        </section>
         <section id="income" class="module-view"><h2>Rendimentos</h2><p>Módulo em preparação.</p></section>
         <section id="expenses" class="module-view"><h2>Despesas</h2><p>Custos fixos, assinaturas e gastos variáveis — módulo em preparação.</p></section>
         <section id="cards" class="module-view"><h2>Cartões</h2><p>Módulo em preparação.</p></section>
@@ -132,6 +161,6 @@
     }
   }, 15000);
   </script>
-  <script type="module" src="./JS/app.js?v=2"></script>
+  <script type="module" src="./JS/app.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+/* Componentes reutilizáveis e módulo de contas. */
+.module-toolbar,.component-actions,.account-card-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.module-toolbar { justify-content:space-between; margin-bottom:20px; }
+.module-toolbar h2 { margin:0 0 4px; }
+.muted,.field-caption { color:var(--muted); font-size:.85rem; }
+.button-secondary { color:var(--forest); background:var(--sand); border-color:var(--line); box-shadow:none; }
+.button-secondary:not(:disabled):hover { background:#ddd0b4; }
+.account-overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+.account-stat { border:1px solid var(--line); border-left:4px solid var(--lily); border-radius:var(--radius); background:var(--cream); padding:16px; }
+.account-stat strong { display:block; color:var(--forest); font-size:1.5rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.account-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; margin-top:16px; }
+.account-card { border:1px solid var(--line); border-top:4px solid var(--lily); padding:16px; border-radius:var(--radius); background:var(--paper); box-shadow:var(--pixel-shadow); min-width:0; }
+.account-card-heading { justify-content:space-between; align-items:flex-start; }
+.account-card h3 { overflow-wrap:anywhere; font-size:1.1rem; }
+.account-state { font-size:.75rem; font-weight:800; color:var(--muted); background:var(--sand); padding:3px 8px; border-radius:var(--radius); }
+.account-state[data-active="true"] { color:var(--forest); background:#e8edcf; }
+.field-caption { margin-top:14px; }
+.account-amount { font-size:1.4rem; font-weight:900; color:var(--forest); font-variant-numeric:tabular-nums; }
+.account-card .component-actions { margin-top:16px; gap:8px; }
+.account-card button { font-size:.85rem; padding:7px 12px; }
+.empty-state { grid-column:1/-1; border:1px dashed var(--line); padding:30px; text-align:center; color:var(--muted); background:var(--cream); }
+.component-status { min-height:1.6em; color:var(--muted); font-size:.86rem; margin-top:12px; }
+.component-status[data-error="true"],.form-error { color:var(--negative); }
+.component-dialog { width:min(480px,calc(100% - 28px)); max-height:calc(100% - 28px); overflow:auto; padding:24px; background:var(--paper); color:var(--ink); border:2px solid var(--line); border-radius:var(--radius); box-shadow:var(--pixel-shadow); }
+.component-dialog::backdrop { background:#49332980; }
+.component-form { display:grid; gap:10px; }
+.component-form input,.component-form select { width:100%; min-height:44px; }
+.component-form .component-actions { justify-content:flex-end; margin-top:10px; }
+.form-error { font-size:.85rem; }
+@media(max-width:580px) { .account-overview { grid-template-columns:1fr; } .component-dialog { padding:18px; } }

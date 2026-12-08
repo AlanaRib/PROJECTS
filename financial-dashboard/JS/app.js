@@ -56,6 +56,14 @@ async function initApp() {
     const router = initRouter();
     initPeriod();
     initQuickExpense(router);
+    try {
+      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=1"));
+      initAccounts(router);
+    } catch {
+      document.querySelector("#accounts-status").textContent = "Não foi possível carregar o módulo de contas. Recarregue a página.";
+      document.querySelector("#account-add").disabled = true;
+      document.querySelector("#account-refresh").disabled = true;
+    }
     const logout = document.querySelector('#logout');
     const doLogout = async () => {
       logout.disabled = true;
@@ -67,6 +75,7 @@ async function initApp() {
     };
     logout.addEventListener('click', doLogout);
     status.hidden = true;
+    document.querySelector("#auth-fallback").hidden = true;
     shell.hidden = false;
   } catch {
     status.textContent = 'Não foi possível verificar sua sessão. Confira sua conexão ou abra a tela de login.';
