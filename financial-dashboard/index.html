@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard pessoal de organização e planejamento financeiro.">
+  <title>Dashboard financeiro</title>
+  <link rel="stylesheet" href="./CSS/theme.css">
+  <link rel="stylesheet" href="./CSS/base.css">
+  <link rel="stylesheet" href="./CSS/layout.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menu lateral">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Meu cantinho financeiro</span>
+      </a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#dashboard" data-route="dashboard" aria-current="page">Visão geral</a>
+        <a href="#accounts" data-route="accounts">Contas</a>
+        <a href="#income" data-route="income">Rendimentos</a>
+        <a href="#expenses" data-route="expenses">Despesas</a>
+        <a href="#cards" data-route="cards">Cartões</a>
+        <a href="#goals" data-route="goals">Metas</a>
+        <a href="#investments" data-route="investments">Investimentos</a>
+        <a href="#reviews" data-route="reviews">Pendências</a>
+        <a href="#settings" data-route="settings">Configurações</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Ambiente de demonstração</span>
+      </div>
+    </aside>
+    <main id="main-content" class="main-content" tabindex="-1">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Seu cantinho de organização</p>
+          <h1 id="page-title">Visão geral</h1>
+        </div>
+        <button id="quick-expense" type="button" disabled>Adicionar despesa</button>
+      </header>
+      <div id="app-view">
+        <section id="dashboard" class="dashboard-view" aria-labelledby="dashboard-title">
+          <div class="welcome-panel">
+            <div class="welcome-copy">
+              <p class="eyebrow">Seu lago, seu ritmo</p>
+              <h2 id="dashboard-title">Bem-vinda ao seu cantinho!</h2>
+              <p>Acompanhe suas finanças, cuide das suas metas e cresça no seu próprio ritmo.</p>
+            </div>
+            <div class="mascot-habitat" id="mascot-habitat" aria-label="Espaço reservado para o sapinho professor">
+              <div class="pond-decoration" aria-hidden="true"></div>
+              <div id="mascot" class="mascot-placeholder">
+                <span>O sapinho está chegando.</span>
+              </div>
+            </div>
+          </div>
+          <section class="financial-overview" aria-labelledby="overview-title">
+            <header class="section-header">
+              <h2 id="overview-title">Resumo financeiro</h2>
+              <label for="period">Período</label>
+              <input id="period" name="period" type="month" disabled>
+            </header>
+            <p class="demo-notice">Valores ilustrativos. Nenhuma conta ou dado real está conectado.</p>
+            <div class="summary-grid">
+              <article class="summary-card" data-metric="balance">
+                <h3>Saldo real</h3><p class="metric-value">R$ 3.500,00</p>
+                <p>Disponível nas contas</p>
+              </article>
+              <article class="summary-card" data-metric="commitments">
+                <h3>Compromissos</h3><p class="metric-value">R$ 1.200,00</p>
+                <p>Valores ainda pendentes</p>
+              </article>
+              <article class="summary-card" data-metric="free-balance">
+                <h3>Saldo livre</h3><p class="metric-value">R$ 2.300,00</p>
+                <p>Após os compromissos do período</p>
+              </article>
+              <article class="summary-card" data-metric="investments">
+                <h3>Patrimônio investido</h3><p class="metric-value">R$ 5.800,00</p>
+                <p>Posição dos investimentos</p>
+              </article>
+            </div>
+          </section>
+          <div class="dashboard-grid">
+            <section class="dashboard-panel" aria-labelledby="cashflow-title">
+              <h2 id="cashflow-title">Rendimentos e despesas</h2>
+              <div id="cashflow-chart" class="chart-placeholder">Gráfico em preparação.</div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="categories-title">
+              <h2 id="categories-title">Despesas por categoria</h2>
+              <div id="categories-chart" class="chart-placeholder">Gráfico em preparação.</div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="cards-title">
+              <h2 id="cards-title">Cartões e faturas</h2>
+              <p>As informações dos cartões aparecerão aqui.</p>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="goals-title">
+              <h2 id="goals-title">Minhas metas</h2>
+              <p>Um espaço para acompanhar cada pequena conquista.</p>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="upcoming-title">
+              <h2 id="upcoming-title">Próximos compromissos</h2>
+              <p>Previsões de cobranças e parcelas aparecerão aqui.</p>
+            </section>
+          </div>
+        </section>
+        <section id="accounts" class="module-view"><h2>Contas</h2><p>Módulo em preparação.</p></section>
+        <section id="income" class="module-view"><h2>Rendimentos</h2><p>Módulo em preparação.</p></section>
+        <section id="expenses" class="module-view"><h2>Despesas</h2><p>Custos fixos, assinaturas e gastos variáveis — módulo em preparação.</p></section>
+        <section id="cards" class="module-view"><h2>Cartões</h2><p>Módulo em preparação.</p></section>
+        <section id="goals" class="module-view"><h2>Metas</h2><p>Módulo em preparação.</p></section>
+        <section id="investments" class="module-view"><h2>Investimentos</h2><p>Módulo em preparação.</p></section>
+        <section id="reviews" class="module-view"><h2>Pendências</h2><p>Módulo em preparação.</p></section>
+        <section id="settings" class="module-view"><h2>Configurações</h2><p>Módulo em preparação.</p></section>
+      </div>
+      <footer class="app-footer"><p>Dashboard financeiro pessoal · Protótipo inicial</p></footer>
+    </main>
+  </div>
+  <div id="notification-region" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <script type="module" src="./JS/app.js"></script>
+</body>
+</html>
