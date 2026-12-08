@@ -1,5 +1,12 @@
 // Inicialização protegida por sessão. Dados financeiros ainda são ilustrativos.
 import { initRouter } from './router.js';
+function withTimeout(promise, ms = 12000) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Tempo limite da autenticação')), ms);
+  })]).finally(() => clearTimeout(timer));
+}
+
 
 function localMonth(date = new Date()) {
   return String(date.getFullYear()) + '-' + String(date.getMonth() + 1).padStart(2, '0');
@@ -40,9 +47,9 @@ async function initApp() {
   const shell = document.querySelector('.app-shell');
   const status = document.querySelector('#auth-status');
   try {
-    const auth = await import('./CORE/auth.js');
+    const auth = await withTimeout(import('./CORE/auth.js?v=2'));
     auth.watchSignOut(auth.goToLogin);
-    if (!await auth.getUser()) {
+    if (!await withTimeout(auth.getUser())) {
       auth.goToLogin();
       return;
     }
@@ -52,7 +59,7 @@ async function initApp() {
     const logout = document.querySelector('#logout');
     const doLogout = async () => {
       logout.disabled = true;
-      try { await auth.signOut(); auth.goToLogin(); }
+      try { await withTimeout(auth.signOut()); auth.goToLogin(); }
       catch {
         logout.disabled = false;
         document.querySelector('#notification-region').textContent = 'Não foi possível sair. Tente novamente.';
@@ -62,7 +69,8 @@ async function initApp() {
     status.hidden = true;
     shell.hidden = false;
   } catch {
-    status.textContent = 'Não foi possível verificar sua sessão. Confira sua conexão e recarregue a página.';
+    status.textContent = 'Não foi possível verificar sua sessão. Confira sua conexão ou abra a tela de login.';
+    document.querySelector('#auth-fallback').hidden = false;
   }
 }
 

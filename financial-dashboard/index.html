@@ -12,6 +12,7 @@
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
   <p id="auth-status" role="status" style="padding: 24px;">Verificando sessão…</p>
+  <p id="auth-fallback" style="padding:0 24px;" hidden><a href="./login.html" style="text-decoration:underline;">Abrir tela de login</a></p>
   <div class="app-shell" hidden>
     <aside class="sidebar" aria-label="Menu lateral">
       <a class="brand" href="#dashboard">
@@ -122,6 +123,15 @@
   </div>
   <div id="notification-region" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
-  <script type="module" src="./JS/app.js"></script>
+  <script>
+  setTimeout(function () {
+    var status = document.getElementById('auth-status');
+    if (!status.hidden) {
+      status.textContent = 'A verificação está demorando. Você pode abrir a tela de login.';
+      document.getElementById('auth-fallback').hidden = false;
+    }
+  }, 15000);
+  </script>
+  <script type="module" src="./JS/app.js?v=2"></script>
 </body>
 </html>

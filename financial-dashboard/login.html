@@ -39,6 +39,14 @@
       <noscript>Ative o JavaScript para entrar.</noscript>
     </section>
   </main>
-  <script type="module" src="./JS/login.js"></script>
+  <script>
+  setTimeout(function () {
+    var status = document.getElementById('login-status');
+    if (status.textContent === 'Carregando autenticação…') {
+      status.textContent = 'Não foi possível carregar o login. Atualize a página e confira a conexão.';
+    }
+  }, 15000);
+  </script>
+  <script type="module" src="./JS/login.js?v=2"></script>
 </body>
 </html>

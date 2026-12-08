@@ -1,3 +1,9 @@
+function withTimeout(promise, ms = 12000) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Tempo limite da autenticação')), ms);
+  })]).finally(() => clearTimeout(timer));
+}
 const form = document.querySelector('#login-form');
 const submit = document.querySelector('#login-submit');
 const status = document.querySelector('#login-status');
@@ -22,7 +28,7 @@ form.addEventListener('submit', async event => {
   submit.disabled = true;
   message('Entrando…');
   try {
-    await auth.signIn(document.querySelector('#email').value.trim(), password.value);
+    await withTimeout(auth.signIn(document.querySelector('#email').value.trim(), password.value), 15000);
     password.value = '';
     auth.goToDashboard();
   } catch (error) {
@@ -34,9 +40,9 @@ form.addEventListener('submit', async event => {
   }
 });
 try {
-  auth = await import('./CORE/auth.js');
+  auth = await withTimeout(import('./CORE/auth.js?v=2'));
   try {
-    if (await auth.getUser()) auth.goToDashboard();
+    if (await withTimeout(auth.getUser())) auth.goToDashboard();
     else { message(''); submit.disabled = false; }
   } catch {
     message('Não foi possível verificar a sessão. Você pode tentar entrar novamente.', true);
