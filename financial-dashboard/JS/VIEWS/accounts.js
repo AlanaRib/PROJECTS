@@ -1,4 +1,4 @@
-import { accountTypes, today, listAccounts, createAccount, updateAccount, setAccountActive } from '../SERVICES/accounts.service.js?v=1';
+import { accountTypes, today, listAccounts, createAccount, updateAccount, setAccountActive, deleteAccount } from '../SERVICES/accounts.service.js?v=2';
 
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const dateLabel = value => value.split('-').reverse().join('/');
@@ -69,6 +69,10 @@ export function initAccounts(router) {
       const actions = el('div', null, 'component-actions');
       actions.append(button('Editar', () => openForm(account), true),
         button(account.is_active ? 'Desativar' : 'Reativar', () => toggle(account), true));
+        const remove = button('Excluir', () => removePermanently(account), true);
+        remove.className = 'button-danger';
+        remove.setAttribute('aria-label', 'Excluir permanentemente ' + account.name);
+        actions.append(remove);
       card.append(heading, el('p', accountTypes[account.type] || 'Outra', 'muted'),
         el('p', 'Saldo inicial', 'field-caption'),
         el('p', money.format(Number(account.initial_balance)), 'account-amount'),
@@ -98,6 +102,21 @@ export function initAccounts(router) {
     const date = form.elements.namedItem('balance_start_date');
     date.max = today(); date.value = account?.balance_start_date ?? today();
     dialog.showModal(); form.elements.namedItem('name').focus();
+  }
+  async function removePermanently(account) {
+    if (busy || !window.confirm('Excluir permanentemente a conta "' + account.name + '"? Esta ação não pode ser desfeita.')) return;
+    setBusy(true);
+    try {
+      await deleteAccount(account.id);
+    } catch (e) {
+      notify(e?.code === '23503'
+        ? 'Esta conta possui registros vinculados e não pode ser excluída. Desative-a para preservar o histórico.'
+        : e?.code === '42501'
+          ? 'A exclusão não está autorizada. Confira se a migração de exclusão foi executada no Supabase.'
+          : 'Não foi possível confirmar a exclusão. Atualize a lista antes de tentar novamente.', true);
+      return;
+    } finally { setBusy(false); }
+    await load('Conta excluída permanentemente.');
   }
   async function toggle(account) {
     if (busy || !window.confirm(account.is_active ? 'Desativar esta conta? O registro será preservado.' : 'Reativar esta conta?')) return;

@@ -57,7 +57,7 @@ async function initApp() {
     initPeriod();
     initQuickExpense(router);
     try {
-      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=1"));
+      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=2"));
       initAccounts(router);
     } catch {
       document.querySelector("#accounts-status").textContent = "Não foi possível carregar o módulo de contas. Recarregue a página.";
@@ -65,7 +65,7 @@ async function initApp() {
       document.querySelector("#account-refresh").disabled = true;
     }
     try {
-      const { initCategories } = await withTimeout(import("./VIEWS/categories.js?v=1"));
+      const { initCategories } = await withTimeout(import("./VIEWS/categories.js?v=2"));
       initCategories(router);
     } catch {
       document.querySelector("#categories-status").textContent = "Não foi possível carregar as categorias. Recarregue a página.";

@@ -1,4 +1,4 @@
-import { categoryTypes, categoryColors, listCategories, createCategory, updateCategory, setCategoryActive } from '../SERVICES/categories.service.js?v=1';
+import { categoryTypes, categoryColors, listCategories, createCategory, updateCategory, setCategoryActive, deleteCategory } from '../SERVICES/categories.service.js?v=2';
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -67,6 +67,10 @@ export function initCategories(router) {
         heading.append(dot, name, badge);
         const actions = el('div', null, 'component-actions');
         actions.append(button('Editar', () => openForm(category)), button(category.is_active ? 'Desativar' : 'Reativar', () => toggle(category)));
+        const remove = button('Excluir', () => removePermanently(category), true);
+        remove.className = 'button-danger';
+        remove.setAttribute('aria-label', 'Excluir permanentemente ' + category.name);
+        actions.append(remove);
         card.append(heading, actions); grid.append(card);
       }
     }
@@ -87,6 +91,21 @@ export function initCategories(router) {
     form.elements.namedItem('type').value = category?.type ?? 'expense';
     color.value = safeColor(category?.color);
     syncColor(); dialog.showModal(); form.elements.namedItem('name').focus();
+  }
+  async function removePermanently(category) {
+    if (busy || !window.confirm('Excluir permanentemente a categoria "' + category.name + '"? Esta ação não pode ser desfeita.')) return;
+    setBusy(true);
+    try {
+      await deleteCategory(category.id);
+    } catch (e) {
+      notify(e?.code === '23503'
+        ? 'Esta categoria possui registros vinculados e não pode ser excluída. Desative-a para preservar o histórico.'
+        : e?.code === '42501'
+          ? 'A exclusão não está autorizada. Confira se a migração de exclusão foi executada no Supabase.'
+          : 'Não foi possível confirmar a exclusão. Atualize a lista antes de tentar novamente.', true);
+      return;
+    } finally { setBusy(false); }
+    await load('Categoria excluída permanentemente.');
   }
   async function toggle(category) {
     if (busy || !window.confirm(category.is_active ? 'Desativar esta categoria? O registro será preservado.' : 'Reativar esta categoria?')) return;

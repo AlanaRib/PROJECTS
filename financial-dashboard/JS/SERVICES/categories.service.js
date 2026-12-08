@@ -24,3 +24,7 @@ export function updateCategory(id, values) {
 export function setCategoryActive(id, active) {
   return execute(supabase.from('categories').update({ is_active: Boolean(active) }).eq('id', id).select(fields).single());
 }
+
+export function deleteCategory(id) {
+  return execute(supabase.from('categories').delete().eq('id', id).select('id').single());
+}

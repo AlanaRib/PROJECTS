@@ -30,3 +30,7 @@ export function updateAccount(id, values) {
 export function setAccountActive(id, active) {
   return execute(supabase.from('accounts').update({ is_active: Boolean(active) }).eq('id', id).select(fields).single());
 }
+
+export function deleteAccount(id) {
+  return execute(supabase.from('accounts').delete().eq('id', id).select('id').single());
+}
