@@ -1,1 +1,37 @@
-/* Tema: paleta, tipografia e tokens visuais. Implementação na próxima etapa. */
+/* Design tokens — identidade visual do lago. */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+:root {
+  color-scheme: light;
+  --cream: #FAF1E6;
+  --sand: #E8D8BF;
+  --frog: #B8C568;
+  --lily: #74854B;
+  --forest: #43563D;
+  --brown: #493329;
+  --water: #92B8B3;
+  --lotus: #E9A49F;
+  --terracotta: #AF6952;
+  --firefly: #EDBD65;
+  --lavender: #A39AB8;
+  --lake: #628E9D;
+  --paper: #fffaf2;
+  --ink: var(--brown);
+  --muted: #6d6354;
+  --line: #c9b99e;
+  --positive: #43563d;
+  --negative: #934b39;
+  --focus: #365d70;
+  --font: 'Nunito', system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius: 6px;
+  --pixel-shadow: 0 4px 0 #e1d0b6;
+  --sidebar-width: 248px;
+  --content-width: 1480px;
+  --ease: 160ms ease;
+}
