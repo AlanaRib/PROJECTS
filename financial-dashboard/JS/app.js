@@ -1,4 +1,4 @@
-// Inicialização e eventos globais. Nenhuma conexão ou persistência real nesta etapa.
+// Inicialização protegida por sessão. Dados financeiros ainda são ilustrativos.
 import { initRouter } from './router.js';
 
 function localMonth(date = new Date()) {
@@ -36,10 +36,34 @@ function initQuickExpense(router) {
   });
 }
 
-function initApp() {
-  const router = initRouter();
-  initPeriod();
-  initQuickExpense(router);
+async function initApp() {
+  const shell = document.querySelector('.app-shell');
+  const status = document.querySelector('#auth-status');
+  try {
+    const auth = await import('./CORE/auth.js');
+    auth.watchSignOut(auth.goToLogin);
+    if (!await auth.getUser()) {
+      auth.goToLogin();
+      return;
+    }
+    const router = initRouter();
+    initPeriod();
+    initQuickExpense(router);
+    const logout = document.querySelector('#logout');
+    const doLogout = async () => {
+      logout.disabled = true;
+      try { await auth.signOut(); auth.goToLogin(); }
+      catch {
+        logout.disabled = false;
+        document.querySelector('#notification-region').textContent = 'Não foi possível sair. Tente novamente.';
+      }
+    };
+    logout.addEventListener('click', doLogout);
+    status.hidden = true;
+    shell.hidden = false;
+  } catch {
+    status.textContent = 'Não foi possível verificar sua sessão. Confira sua conexão e recarregue a página.';
+  }
 }
 
 if (document.readyState === 'loading') {

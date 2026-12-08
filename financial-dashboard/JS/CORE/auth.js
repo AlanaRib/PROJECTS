@@ -1,0 +1,37 @@
+import { supabase } from './supabase.js';
+
+export async function signIn(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return data.user;
+}
+
+export async function getUser() {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData.session) return null;
+  const { data, error } = await supabase.auth.getUser();
+  if (error) {
+    if (error.status === 401 || error.status === 403) return null;
+    throw error;
+  }
+  return data.user;
+}
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (error) throw error;
+}
+
+export function watchSignOut(callback) {
+  return supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') callback();
+  }).data.subscription;
+}
+
+export function goToLogin() {
+  location.replace(new URL('login.html', document.baseURI).href);
+}
+export function goToDashboard() {
+  location.replace(new URL('index.html', document.baseURI).href);
+}

@@ -11,7 +11,8 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
-  <div class="app-shell">
+  <p id="auth-status" role="status" style="padding: 24px;">Verificando sessão…</p>
+  <div class="app-shell" hidden>
     <aside class="sidebar" aria-label="Menu lateral">
       <a class="brand" href="#dashboard">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -38,7 +39,10 @@
           <p class="eyebrow">Seu cantinho de organização</p>
           <h1 id="page-title">Visão geral</h1>
         </div>
-        <button id="quick-expense" type="button" disabled>Adicionar despesa</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button id="quick-expense" type="button" disabled>Adicionar despesa</button>
+          <button id="logout" type="button">Sair</button>
+        </div>
       </header>
       <div id="app-view">
         <section id="dashboard" class="dashboard-view" aria-labelledby="dashboard-title">

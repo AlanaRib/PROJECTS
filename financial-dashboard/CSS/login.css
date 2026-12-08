@@ -1,0 +1,25 @@
+/* Tela de autenticação — mesma identidade visual do dashboard. */
+.login-page { display: grid; place-items: center; padding: 24px; min-height: 100vh; min-height: 100dvh; }
+.login-shell { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); width: min(920px,100%); border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--paper); box-shadow: var(--pixel-shadow); }
+.login-habitat { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 480px; padding: clamp(24px,5vw,48px); background: #e8edcf; }
+.login-welcome { position: relative; z-index: 1; }
+.login-welcome h1 { margin: 12px 0; color: var(--forest); }
+.login-welcome p { max-width: 34ch; }
+.mascot-coming { margin-top: 28px; font-size: .85rem; font-weight: 800; color: var(--forest); }
+.login-pond { position: absolute; inset: auto 0 0; height: 28%; background: repeating-linear-gradient(0deg,var(--water) 0 27px,#afd0c6 27px 30px,var(--water) 30px 53px); z-index: -1; }
+.login-pond span { position: absolute; width: 62px; height: 44px; background: var(--lily); clip-path: polygon(12% 25%,25% 25%,25% 12%,75% 12%,75% 25%,88% 25%,88% 38%,50% 50%,100% 62%,88% 88%,25% 88%,25% 75%,0 75%,0 38%,12% 38%); }
+.login-pond span:nth-child(1) { left: 8%; top: 8px; }
+.login-pond span:nth-child(2) { right: 10%; bottom: 16px; transform: scale(.8); }
+.login-pond span:nth-child(3) { left: 40%; bottom: 8px; transform: scale(.5); background: var(--forest); }
+.login-card { padding: clamp(24px,5vw,48px); align-self: center; min-width: 0; }
+.login-card h2 { font-size: 1.8rem; margin: 10px 0; color: var(--forest); }
+.login-card > p:not(.eyebrow) { color: var(--muted); font-size: .9rem; }
+#login-form { display: grid; gap: 10px; margin-top: 26px; }
+#login-form input { width: 100%; min-height: 44px; }
+.password-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+#toggle-password { background: var(--sand); color: var(--forest); border-color: var(--line); box-shadow: none; padding: 8px 12px; }
+#login-submit { margin-top: 12px; }
+#login-status { min-height: 2.6em; font-size: .85rem; color: var(--muted); }
+#login-status[data-error="true"] { color: var(--negative); }
+.login-note { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+@media (max-width: 700px) { .login-shell { grid-template-columns: minmax(0,1fr); } .login-habitat { min-height: 230px; } .login-page { padding: 14px; } }
