@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./CSS/theme.css">
   <link rel="stylesheet" href="./CSS/base.css">
   <link rel="stylesheet" href="./CSS/layout.css">
-  <link rel="stylesheet" href="./CSS/components.css?v=1">
+  <link rel="stylesheet" href="./CSS/components.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
@@ -145,7 +145,38 @@
         <section id="goals" class="module-view"><h2>Metas</h2><p>Módulo em preparação.</p></section>
         <section id="investments" class="module-view"><h2>Investimentos</h2><p>Módulo em preparação.</p></section>
         <section id="reviews" class="module-view"><h2>Pendências</h2><p>Módulo em preparação.</p></section>
-        <section id="settings" class="module-view"><h2>Configurações</h2><p>Módulo em preparação.</p></section>
+        <section id="settings" class="module-view" aria-labelledby="categories-heading">
+          <div class="module-toolbar">
+            <div><h2 id="categories-heading">Minhas categorias</h2><p class="muted">Dê um lugar para cada entrada e saída do seu dinheiro.</p></div>
+            <button id="category-add" type="button">+ Nova categoria</button>
+          </div>
+          <div class="module-toolbar" style="margin-bottom:0">
+            <div><label for="category-filter">Mostrar</label> <select id="category-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
+            <button id="category-refresh" type="button" class="button-secondary">Atualizar</button>
+          </div>
+          <p id="categories-status" class="component-status" role="status" aria-live="polite"></p>
+          <section class="category-section" aria-labelledby="categories-income-title">
+            <div class="category-section-title"><h3 id="categories-income-title">Receitas</h3><span class="muted" id="categories-income-count">—</span></div>
+            <div class="category-grid" id="categories-income"></div>
+          </section>
+          <section class="category-section" aria-labelledby="categories-expense-title">
+            <div class="category-section-title"><h3 id="categories-expense-title">Despesas</h3><span class="muted" id="categories-expense-count">—</span></div>
+            <div class="category-grid" id="categories-expense"></div>
+          </section>
+          <dialog id="category-dialog" class="component-dialog" aria-labelledby="category-dialog-title">
+            <h2 id="category-dialog-title">Nova categoria</h2>
+            <form id="category-form" class="component-form">
+              <label for="category-name">Nome da categoria</label><input id="category-name" name="name" maxlength="120" required>
+              <label for="category-type">Tipo</label><select id="category-type" name="type" required><option value="expense">Despesa</option><option value="income">Receita</option></select>
+              <p class="muted">Escolha uma cor da nossa paleta ou personalize abaixo.</p>
+              <div id="category-palette" class="category-palette" role="group" aria-label="Paleta de cores"></div>
+              <label for="category-color">Cor personalizada</label>
+              <div class="category-color-row"><input id="category-color" name="color" type="color" value="#74854B"><output id="category-color-label" for="category-color">#74854B</output></div>
+              <p id="category-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button id="category-cancel" type="button" class="button-secondary">Cancelar</button><button id="category-save" type="submit">Salvar categoria</button></div>
+            </form>
+          </dialog>
+        </section>
       </div>
       <footer class="app-footer"><p>Dashboard financeiro pessoal · Protótipo inicial</p></footer>
     </main>
@@ -161,6 +192,6 @@
     }
   }, 15000);
   </script>
-  <script type="module" src="./JS/app.js?v=3"></script>
+  <script type="module" src="./JS/app.js?v=4"></script>
 </body>
 </html>

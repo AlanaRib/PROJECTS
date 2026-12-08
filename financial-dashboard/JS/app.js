@@ -64,6 +64,14 @@ async function initApp() {
       document.querySelector("#account-add").disabled = true;
       document.querySelector("#account-refresh").disabled = true;
     }
+    try {
+      const { initCategories } = await withTimeout(import("./VIEWS/categories.js?v=1"));
+      initCategories(router);
+    } catch {
+      document.querySelector("#categories-status").textContent = "Não foi possível carregar as categorias. Recarregue a página.";
+      document.querySelector("#category-add").disabled = true;
+      document.querySelector("#category-refresh").disabled = true;
+    }
     const logout = document.querySelector('#logout');
     const doLogout = async () => {
       logout.disabled = true;
