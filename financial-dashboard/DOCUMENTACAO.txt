@@ -1,0 +1,166 @@
+DASHBOARD FINANCEIRO PESSOAL
+Resumo funcional e visual | v0.2 | 07/12/2026
+
+1. OBJETIVO
+Aplicação web de uso individual para acompanhar despesas, renda, crédito,
+investimentos e metas, com planejamento financeiro contínuo e acesso remoto.
+Sem custo adicional, sem infraestrutura profissional e sem integração paga.
+
+2. ARQUITETURA E SEGURANÇA
+- Banco escolhido: Supabase PostgreSQL, plano gratuito.
+- Autenticação: Supabase Auth; acesso restrito à única conta autorizada,
+  sem cadastro público. Aplicar RLS (Row Level Security) em todas as tabelas
+  expostas e testar acessos não autorizados.
+- Front-end proposto: HTML, CSS e JavaScript; gráficos com Chart.js.
+- Hospedagem pretendida: GitHub Pages, condicionada à disponibilidade gratuita
+  e à configuração do repositório. Não publicar dados reais.
+- Automação de assinaturas: Gmail API e Google Apps Script como abordagem
+  proposta, a validar na implementação. Acesso de leitura mínimo necessário.
+- Nenhuma credencial, token privado, dado financeiro real, e-mail pessoal,
+  conteúdo de mensagens ou backup real deve ser versionado ou exibido
+  publicamente. Segredos apenas no ambiente privado apropriado.
+- Sem n8n, infraestrutura do trabalho, IA paga ou habilitação de faturamento.
+- Backups privados e exportação de dados; mecanismo a definir.
+- Supabase gratuito pode pausar por inatividade; consultas rotineiras e a
+  automação legítima podem ajudar, mas não garantem ausência de pausas.
+- Firebase é alternativa; Google Sheets somente como último recurso.
+
+3. SALDO E PLANEJAMENTO
+- Saldo contínuo: não reinicia nem precisa ser transferido ao mudar de mês.
+- Distinguir saldo bancário real, compromissos pendentes e saldo livre.
+- Saldo real = saldo inicial + entradas efetivas - saídas efetivas.
+- Saldo livre considera compromissos ainda não pagos no período selecionado,
+  sem descontar novamente valores já realizados.
+- Separar previsto de realizado; projeções mensais não alteram saldo real.
+- Metas e orçamentos não reservam nem descontam dinheiro antecipadamente.
+- Preservar histórico de valores, categorias e metas quando alterados.
+
+4. CONTAS E RENDIMENTOS
+- Permitir múltiplas contas, mesmo com apenas uma cadastrada inicialmente.
+- Conta: nome, tipo, saldo inicial e status.
+- Transferências internas não são receita nem despesa.
+- Rendimentos separados por origem, sem divisão obrigatória por finalidade.
+- Cadastro proposto: nome, categoria personalizável, valor, dia de recebimento,
+  frequência e situação prevista/recebida.
+- Registrar entradas efetivas no saldo da conta correspondente.
+
+5. CUSTOS FIXOS
+- Assinaturas são parte dos custos fixos, não módulo independente.
+- Campos: nome, categoria personalizável, valor, frequência, dia de cobrança,
+  forma de pagamento e status ativo/inativo.
+- Não incluir no formulário: data inicial/final, origem do registro ou tipo
+  de valor.
+- Categorias configuráveis; exemplos genéricos: assinatura, saúde, educação.
+- Editar, excluir ou desativar sem apagar histórico de cobranças realizadas.
+- Gerar previsões recorrentes e distinguir previsão de cobrança confirmada.
+
+6. IDENTIFICAÇÃO AUTOMÁTICA DE ASSINATURAS
+- Identificar cobranças, renovações, reajustes e cancelamentos a partir do Gmail
+  com regras de reconhecimento, sem IA paga.
+- Novas assinaturas e alterações incertas passam por revisão da usuária.
+- Evitar duplicidades entre registros manuais e e-mails.
+- Cobranças confirmadas no cartão entram na fatura e reduzem limite disponível.
+- Se não houver confirmação por e-mail, permitir lançamento manual; renovação
+  por data cadastrada é opção proposta e deve distinguir previsão de cobrança.
+- Não armazenar mensagens completas nem transmitir dados a serviços de IA.
+
+7. CARTÕES, FATURAS E PARCELAMENTOS
+- Cadastro proposto: nome, conta vinculada, limite, fechamento e vencimento.
+- Compra no crédito compromete orçamento do mês de vencimento da fatura.
+- Compra parcelada compromete o limite pelo valor total no ato da compra;
+  distribuir parcelas pelas faturas subsequentes automaticamente.
+- Renovação confirmada de assinatura no crédito reduz limite e entra na
+  fatura correspondente segundo fechamento/vencimento.
+- Pagamento da fatura reduz saldo bancário e libera limite pago; não registrar
+  o pagamento como nova despesa de consumo.
+- Mostrar limite total, usado, disponível, fatura atual e futuras.
+- Tratar pagamentos parciais, estornos e regras especiais na modelagem.
+
+8. GASTOS VARIÁVEIS
+- Cadastro aprovado: descrição, valor, categoria personalizável, data
+  (preenchida automaticamente), forma de pagamento, conta ou cartão,
+  quantidade de parcelas quando aplicável, observações opcionais.
+- Parcelamento integrado ao cadastro da compra, sem lançamento duplicado.
+- Cadastro manual inicialmente; sem integração direta com banco.
+- Separar categoria de classificação fixa/variável; parcelamento é atributo
+  da compra, permitindo cruzamentos e análises sem duplicidade.
+
+9. METAS E ORÇAMENTOS
+- Sem prazo final obrigatório ou campo de prazo; respeitar o ritmo da usuária.
+- Tipos: recorrente (mínimo por período), acumulativa, pontual e controle
+  de gastos (máximo por categoria e período).
+- Campos: nome, tipo, valor objetivo, frequência quando aplicável,
+  descrição opcional; categoria e abrangência para controle de gastos.
+- Metas pendentes não reduzem saldo. Contribuições/despesas efetivamente
+  realizadas impactam o saldo uma única vez; conclusão vinculada à
+  movimentação real, sem gerar lançamento duplicado.
+- Meta recorrente não atingida não gera dívida nem obrigação no próximo mês.
+- Limites por categoria opcionais e informativos; não bloqueiam compras.
+- Permitir considerar todos os gastos da categoria ou só variáveis.
+- Acompanhar progresso e histórico mensal; preservar limites históricos.
+- Permitir editar, pausar, concluir ou abandonar metas.
+
+10. INVESTIMENTOS
+- Acompanhar aportes, resgates, patrimônio investido e rendimento real.
+- Cadastro proposto: nome, instituição, categoria, saldo inicial investido,
+  valor atual e vínculo opcional com meta.
+- Atualização manual de saldo/posição; histórico de valores para calcular
+  rendimento considerando aportes e resgates, sem confundir com novos aportes.
+- Aportes e resgates são transferências patrimoniais, não consumo nem renda
+  ordinária. Distinguir saldo disponível de patrimônio investido.
+- Projeção estimada de rentabilidade por taxa cadastrada: possibilidade
+  adicional a validar; nunca confundir estimativas com rendimento real.
+- Sem API financeira paga.
+
+11. DASHBOARD E RELATÓRIOS
+- Visão geral com saldo atual, compromissos, saldo livre, rendimentos,
+  despesas por categoria, faturas/limites, investimentos e metas.
+- Filtros por período, sem reiniciar saldo.
+- Projeção das despesas recorrentes e parcelas futuras.
+- Direção visual inicial definida na seção 13; nome definitivo e layout
+  ainda em aberto.
+
+12. FORA DO ESCOPO INICIAL / REAVALIAR
+- Simulador de compras, cancelamento de assinaturas e cenários hipotéticos:
+  explicitamente adiado para reavaliação futura.
+- Integração bancária direta e importação de extratos: fora da primeira versão.
+- Definir modelagem SQL, políticas de segurança, regras de conciliação,
+  mecanismo de backup, automação Gmail e implantação antes de usar dados reais.
+- Validar cotas gratuitas e disponibilidade da hospedagem; não habilitar
+  serviços pagos sem decisão expressa.
+
+13. IDENTIDADE VISUAL
+- Mascote aprovado: sapinho professor em pixel art, com óculos redondos,
+  expressão tímida e simpática, colete marrom, gola clara e pequenos livros.
+  Preservar a aparência do conceito aprovado e seu jeito meio "tadinho".
+  Livros são acessórios do personagem, não o tema predominante da aplicação.
+- Tema: habitat de sapo, com vitórias-régias (lily pads), flores aquáticas,
+  água, juncos, pedrinhas, girinos, libélulas e vagalumes. Evitar excesso
+  de elementos escolares, financeiros ou estética dark academia.
+- Linguagem visual: pixel art também nos demais elementos da interface
+  (ícones, ornamentos, contornos, barras e cenário), sem prejudicar
+  a leitura dos dados financeiros. Estilo cozy como ponto de partida.
+- Tipografia: Nunito (opção A), não pixelada, para testar inicialmente.
+  Se não agradar, substituir por DM Sans (opção C). Fontes gratuitas.
+- Paleta inicial proposta, a validar na prática:
+  Creme #FAF1E6; areia #E8D8BF; verde sapinho #B8C568;
+  verde vitória-régia #74854B; verde profundo #43563D; marrom #493329.
+  Complementares: água #92B8B3; lótus #E9A49F; terracota #AF6952;
+  vagalume #EDBD65; lavanda #A39AB8; azul lago #628E9D.
+- Mascote reativo ao progresso financeiro: expressões e reações positivas
+  conforme metas atingidas, saldo livre e rendimentos. Não transformar
+  dificuldades financeiras em punição ou tristeza permanente do personagem.
+- Animações futuras: spritesheets e CSS/JavaScript, sem custo adicional.
+  Exemplos a avaliar: piscar, respirar, ler, cochilar, comemorar metas,
+  reagir a investimentos e interagir com o habitat.
+- Possibilidade de evolução decorativa do habitat, a avaliar futuramente.
+- Paleta, composição, intensidade das decorações e demais detalhes serão
+  ajustados iterativamente durante a implementação, não tratados como
+  decisões visuais definitivas.
+- Nome final do projeto ainda em aberto; branch financial-dashboard é
+  provisória. Nenhuma alteração de nome ou hospedagem nesta revisão.
+
+STATUS
+Documentação inicial de requisitos e direção visual. Nenhuma aplicação
+implementada. Próxima etapa prevista: iniciar o código em 08/12/2026,
+testando a identidade visual durante o desenvolvimento.
