@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Requisitos, arquitetura e estado da implementação | v0.7 | 10/12/2026
+Requisitos, arquitetura e estado da implementação | v0.8 | 10/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -180,6 +180,8 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 - JS/VIEWS/accounts.js e categories.js: formulários, listagem, filtros e ações.
 - DATABASE/: migrações SQL versionadas; ASSETS/{mascot,icons,decorations}/:
   pastas reservadas, ainda sem arte final.
+- TESTS/: regressão offline em Node.js e roteiro de validação/manutenção.
+  Workflow de verificações proposto em .github/workflows/financial-dashboard-checks.yml.
 - JS/SERVICES/transactions.service.js: CRUD e validação de movimentações.
 - JS/VIEWS/transactions.js e dashboard.js: movimentações e indicadores realizados.
 - JS/CORE/money.js: conversão, soma e formatação de centavos.
@@ -409,3 +411,29 @@ como parte de uma simples atualização documental.
   Ambiente offline: HTML/CSS inseridos na página de teste, módulos JS
   transpilados em memória e fonte externa não carregada. Não substitui
   verificação de carregamento normal, RLS, migrações e dados reais no Supabase.
+
+24. VALIDAÇÃO FINAL E MANUTENÇÃO (PARTE 6)
+- Testes reproduzíveis em TESTS/regression.test.mjs, Node.js 22, sem npm:
+  executar node --test TESTS/regression.test.mjs na pasta financial-dashboard.
+  Os módulos são copiados para pasta temporária; cliente Supabase simulado,
+  sem rede ou dados reais. Verificações estáticas usam o código original.
+- Cobertura offline: autorização e ACCESS_DENIED, sessões, moeda em centavos,
+  validações de contas/categorias/movimentações, vínculos inativos, período,
+  agregação sem transferências, paginação, falhas de leitura, sintaxe JS,
+  referências de módulos e HTML (IDs, labels, recursos e rotas).
+- Execução local desta preparação: 14/14 grupos de testes aprovados em Node.js
+  22.16.0; não substitui teste de navegador nem SQL/RLS real.
+- Workflow GitHub Actions proposto para repetir a suíte em pushes e PRs
+  pertinentes. Somente leitura, sem secrets ou deploy. Execução remota e
+  eventual exigência de checks no merge ainda não verificadas; não alterar
+  configurações ou habilitar cobrança sem autorização.
+- TESTS/VALIDACAO.md contém checklist de ambiente isolado, cenário de saldos,
+  registro de execução e procedimento de manutenção/reversão. Atualizar a
+  documentação e os testes junto com cada alteração futura.
+- Partes 1 a 5 integradas à main no início desta preparação (833578b).
+  Parte 6 proposta sobre 53ad040, com publicação sujeita à aprovação.
+  Regularização de código não equivale a validação de produção: migração 04,
+  verificações SQL, Auth/RLS, CRUD e navegador com Supabase real pendentes.
+- Permanecem pendentes política de correção/auditoria de histórico,
+  idempotência, backup/restauração e demais módulos previstos no escopo.
+  Nenhum dado ou configuração do banco foi alterado nesta preparação.
