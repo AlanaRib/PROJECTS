@@ -61,7 +61,7 @@ Aplicação web de organização financeira individual, com identidade visual in
 
 **Tecnologias:** HTML, CSS, JavaScript (ES Modules), Supabase Auth e PostgreSQL.
 
-**Status:** Em desenvolvimento. Autenticação, contas e categorias possuem implementação; a estrutura SQL de movimentações e cálculo de saldos está versionada. A interface de movimentações, os indicadores reais, o mascote e os demais módulos ainda estão pendentes. Os arquivos podem variar entre branches; consultar a documentação junto à versão do código em análise.
+**Status:** Em desenvolvimento. Autenticação, contas, categorias, movimentações efetivas e indicadores realizados de saldos, receitas e despesas possuem implementação. Migrações de integridade, testes no Supabase ativo, gráficos, mascote e demais módulos ainda exigem validação ou implementação. Os arquivos podem variar entre branches; consultar a documentação junto à versão do código em análise.
 
 [Explorar projeto](./financial-dashboard/) · [Histórico de desenvolvimento](https://github.com/AlanaRib/PROJECTS/commits/financial-dashboard/financial-dashboard/)
 

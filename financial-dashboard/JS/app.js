@@ -1,12 +1,12 @@
 // Inicialização protegida por sessão e autorização. Indicadores realizados consultados no banco.
-import { initRouter } from './router.js';
+import { initRouter } from './router.js?v=2';
+import { setStatus } from './CORE/dom.js?v=1';
 function withTimeout(promise, ms = 12000) {
   let timer;
   return Promise.race([promise, new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error('Tempo limite da autenticação')), ms);
   })]).finally(() => clearTimeout(timer));
 }
-
 
 async function initApp() {
   const shell = document.querySelector('.app-shell');
@@ -20,37 +20,40 @@ async function initApp() {
     auth.watchSignOut(auth.goToLogin);
     const router = initRouter();
     try {
-      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=3"));
+      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=4"));
       initAccounts(router);
     } catch {
-      document.querySelector("#accounts-status").textContent = "Não foi possível carregar o módulo de contas. Recarregue a página.";
+      setStatus(document.querySelector("#accounts-status"), "Não foi possível carregar o módulo de contas. Recarregue a página.", true);
+      document.querySelector("#account-filter").disabled = true;
       document.querySelector("#account-add").disabled = true;
       document.querySelector("#account-refresh").disabled = true;
     }
     try {
-      const { initCategories } = await withTimeout(import("./VIEWS/categories.js?v=2"));
+      const { initCategories } = await withTimeout(import("./VIEWS/categories.js?v=3"));
       initCategories(router);
     } catch {
-      document.querySelector("#categories-status").textContent = "Não foi possível carregar as categorias. Recarregue a página.";
+      setStatus(document.querySelector("#categories-status"), "Não foi possível carregar as categorias. Recarregue a página.", true);
+      document.querySelector("#category-filter").disabled = true;
       document.querySelector("#category-add").disabled = true;
       document.querySelector("#category-refresh").disabled = true;
     }
     try {
-      const { initTransactions } = await withTimeout(import('./VIEWS/transactions.js?v=1'));
+      const { initTransactions } = await withTimeout(import('./VIEWS/transactions.js?v=2'));
       const transactions = initTransactions(router);
       const quick = document.querySelector('#quick-expense');
       quick.disabled = false;
       quick.addEventListener('click', () => transactions.openNewExpense());
     } catch {
-      document.querySelector('#transaction-status').textContent = 'Não foi possível carregar as movimentações. Recarregue a página.';
+      setStatus(document.querySelector('#transaction-status'), 'Não foi possível carregar as movimentações. Recarregue a página.', true);
+      for (const id of ['transaction-add', 'transaction-month', 'transaction-filter']) document.getElementById(id).disabled = true;
       document.querySelector('#transaction-refresh').disabled = true;
     }
     try {
-      const { initDashboard } = await withTimeout(import('./VIEWS/dashboard.js?v=1'));
+      const { initDashboard } = await withTimeout(import('./VIEWS/dashboard.js?v=2'));
       initDashboard(router);
-      document.querySelector('#dashboard-refresh').disabled = false;
     } catch {
-      document.querySelector('#dashboard-status').textContent = 'Não foi possível carregar os indicadores.';
+      setStatus(document.querySelector('#dashboard-status'), 'Não foi possível carregar os indicadores. Recarregue a página.', true);
+      document.querySelector('#period').disabled = document.querySelector('#dashboard-refresh').disabled = true;
     }
     const logout = document.querySelector('#logout');
     const doLogout = async () => {

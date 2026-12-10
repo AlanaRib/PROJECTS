@@ -1,4 +1,4 @@
-import { supabase, execute } from '../CORE/database.js?v=1';
+import { supabase, execute, readAll } from '../CORE/database.js?v=2';
 const fields = 'id,name,type,initial_balance,balance_start_date,is_active';
 export const accountTypes = Object.freeze({
   checking: 'Conta corrente', savings: 'Poupança', cash: 'Dinheiro em espécie',
@@ -18,15 +18,8 @@ export function validateAccount(values) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date || date > today()) throw new Error('Informe uma data de referência válida, não futura.');
   return { name, type, initial_balance: amount, balance_start_date: date };
 }
-async function listAccountRows(table, columns) {
-  const rows = [];
-  for (let offset = 0; ;) {
-    const page = await execute(supabase.from(table).select(columns).order('is_active', { ascending: false }).order('name').order('id').range(offset, offset + 199));
-    if (!Array.isArray(page)) throw new Error('Resposta de consulta inválida.');
-    if (!page.length) return rows;
-    rows.push(...page);
-    offset += page.length;
-  }
+function listAccountRows(table, columns) {
+  return readAll(() => supabase.from(table).select(columns).order('is_active', { ascending: false }).order('name').order('id'));
 }
 export function listAccounts() {
   return listAccountRows('accounts', fields);

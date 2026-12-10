@@ -32,12 +32,8 @@
 .summary-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
 .dashboard-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
 .dashboard-grid > :last-child { grid-column: 1/-1; }
-.module-view { display: none; }
-.module-view:target { display: block; }
-/* Navegação provisória sem JS; o roteador substituirá este comportamento. */
-#app-view:has(.module-view:target) > .dashboard-view { display: none; }
-.sidebar:has(~ .main-content .module-view:target) .main-nav a[aria-current="page"] { background: transparent; color: var(--forest); border-color: transparent; box-shadow: none; }
-.app-shell:has(#accounts:target) a[data-route="accounts"],.app-shell:has(#income:target) a[data-route="income"],.app-shell:has(#expenses:target) a[data-route="expenses"],.app-shell:has(#cards:target) a[data-route="cards"],.app-shell:has(#goals:target) a[data-route="goals"],.app-shell:has(#investments:target) a[data-route="investments"],.app-shell:has(#reviews:target) a[data-route="reviews"],.app-shell:has(#settings:target) a[data-route="settings"] { background: var(--forest); color: var(--paper); }
+/* O roteador controla [hidden] e aria-current; não duplicar rotas em CSS. */
+.app-header-actions { display:flex; gap:12px; flex-wrap:wrap; }
 .app-footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
 @media (max-width: 1200px) { .summary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 900px) {

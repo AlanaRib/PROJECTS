@@ -19,8 +19,6 @@ export function initRouter() {
     for (const [key, view] of views) {
       const active = key === route;
       view.hidden = !active;
-      // Sobrescreve somente a regra provisória de exibição por :target.
-      view.style.display = active ? (key === 'dashboard' ? 'grid' : 'block') : 'none';
     }
     for (const link of links) {
       if (link.dataset.route === route) link.setAttribute('aria-current', 'page');

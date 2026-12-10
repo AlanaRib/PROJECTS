@@ -7,8 +7,8 @@
   <title>Dashboard financeiro</title>
   <link rel="stylesheet" href="./CSS/theme.css">
   <link rel="stylesheet" href="./CSS/base.css">
-  <link rel="stylesheet" href="./CSS/layout.css">
-  <link rel="stylesheet" href="./CSS/components.css?v=4">
+  <link rel="stylesheet" href="./CSS/layout.css?v=2">
+  <link rel="stylesheet" href="./CSS/components.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
@@ -42,7 +42,7 @@
           <p class="eyebrow">Seu cantinho de organização</p>
           <h1 id="page-title">Visão geral</h1>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div class="app-header-actions">
           <button id="quick-expense" type="button" disabled>Adicionar despesa</button>
           <button id="logout" type="button">Sair</button>
         </div>
@@ -69,22 +69,22 @@
               <input id="period" name="period" type="month" disabled>
               <button id="dashboard-refresh" type="button" class="button-secondary" disabled>Atualizar</button>
             </header>
-            <p id="dashboard-status" class="demo-notice" role="status">Dados ainda não consultados.</p>
+            <p id="dashboard-status" class="component-status" role="status">Dados ainda não consultados.</p>
             <div class="summary-grid">
               <article class="summary-card" data-metric="balance">
                 <h3>Saldo real</h3><p class="metric-value">—</p>
                 <p>Saldo atual das contas ativas, independente do mês</p>
               </article>
               <article class="summary-card" data-metric="commitments">
-                <h3>Compromissos</h3><p class="metric-value">Indisponível</p>
+                <h3>Compromissos</h3><p class="metric-value" data-state="unavailable">Indisponível</p>
                 <p>Aguardando módulo de compromissos</p>
               </article>
               <article class="summary-card" data-metric="free-balance">
-                <h3>Saldo livre</h3><p class="metric-value">Indisponível</p>
+                <h3>Saldo livre</h3><p class="metric-value" data-state="unavailable">Indisponível</p>
                 <p>Aguardando módulo de compromissos</p>
               </article>
               <article class="summary-card" data-metric="investments">
-                <h3>Patrimônio investido</h3><p class="metric-value">Indisponível</p>
+                <h3>Patrimônio investido</h3><p class="metric-value" data-state="unavailable">Indisponível</p>
                 <p>Aguardando módulo de investimentos</p>
               </article>
             </div>
@@ -92,11 +92,11 @@
           <div class="dashboard-grid">
             <section class="dashboard-panel" aria-labelledby="cashflow-title">
               <h2 id="cashflow-title">Rendimentos e despesas</h2>
-              <div id="cashflow-chart" class="chart-placeholder">Dados ainda não consultados.</div>
+              <div id="cashflow-chart" class="financial-detail">Dados ainda não consultados.</div>
             </section>
             <section class="dashboard-panel" aria-labelledby="categories-title">
               <h2 id="categories-title">Despesas por categoria</h2>
-              <div id="categories-chart" class="chart-placeholder">Dados ainda não consultados.</div>
+              <div id="categories-chart" class="financial-detail">Dados ainda não consultados.</div>
             </section>
             <section class="dashboard-panel" aria-labelledby="cards-title">
               <h2 id="cards-title">Cartões e faturas</h2>
@@ -122,8 +122,8 @@
             <div class="account-stat"><p class="muted">Contas ativas</p><strong id="account-count">—</strong></div>
           </div>
           <p class="demo-notice">Saldos atuais calculados no banco. Contas inativas aparecem no filtro, mas não entram no total das ativas.</p>
-          <div class="module-toolbar" style="margin-top:20px;margin-bottom:0">
-            <div><label for="account-filter">Mostrar</label> <select id="account-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
+          <div class="module-toolbar filter-toolbar">
+            <div class="filter-field"><label for="account-filter">Mostrar</label> <select id="account-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
             <button id="account-refresh" type="button" class="button-secondary">Atualizar</button>
           </div>
           <p id="accounts-status" class="component-status" role="status" aria-live="polite"></p>
@@ -146,9 +146,11 @@
             <div><h2 id="transaction-heading">Movimentações realizadas</h2><p class="muted">Entradas, saídas e transferências entre contas.</p></div>
             <button id="transaction-add" type="button" disabled>+ Nova movimentação</button>
           </div>
-          <div class="module-toolbar">
-            <div><label for="transaction-month">Mês</label> <input id="transaction-month" type="month" required>
-              <label for="transaction-filter">Tipo</label> <select id="transaction-filter"><option value="all">Todos</option><option value="income">Receitas</option><option value="expense">Despesas</option><option value="transfer">Transferências</option></select></div>
+          <div class="module-toolbar filter-toolbar">
+            <div class="filter-fields">
+              <div class="filter-field"><label for="transaction-month">Mês</label> <input id="transaction-month" type="month" required></div>
+              <div class="filter-field"><label for="transaction-filter">Tipo</label> <select id="transaction-filter"><option value="all">Todos</option><option value="income">Receitas</option><option value="expense">Despesas</option><option value="transfer">Transferências</option></select></div>
+            </div>
             <button id="transaction-refresh" type="button" class="button-secondary">Atualizar</button>
           </div>
           <p id="transaction-status" class="component-status" role="status" aria-live="polite"></p>
@@ -161,17 +163,17 @@
               <label for="transaction-amount">Valor (R$)</label><input id="transaction-amount" name="amount" inputmode="decimal" required>
               <label for="transaction-date">Data efetiva</label><input id="transaction-date" name="transaction_date" type="date" required>
               <label for="transaction-account">Conta / origem</label><select id="transaction-account" name="account_id" required></select>
-              <div><label for="transaction-destination">Conta de destino</label><select id="transaction-destination" name="destination_account_id"></select></div>
-              <div><label for="transaction-category">Categoria</label><select id="transaction-category" name="category_id"></select></div>
-              <div><label for="transaction-payment">Forma de pagamento</label><select id="transaction-payment" name="payment_method"></select></div>
+              <div class="form-field" hidden><label for="transaction-destination">Conta de destino</label><select id="transaction-destination" name="destination_account_id"></select></div>
+              <div class="form-field"><label for="transaction-category">Categoria</label><select id="transaction-category" name="category_id"></select></div>
+              <div class="form-field"><label for="transaction-payment">Forma de pagamento</label><select id="transaction-payment" name="payment_method"></select></div>
               <label for="transaction-notes">Observações (opcional)</label><textarea id="transaction-notes" name="notes" maxlength="2000" rows="3"></textarea>
               <p id="transaction-error" class="form-error" role="alert"></p>
               <div class="component-actions"><button id="transaction-cancel" type="button" class="button-secondary">Cancelar</button><button id="transaction-save" type="submit">Salvar movimentação</button></div>
             </form>
           </dialog>
         </section>
-        <section id="income" class="module-view"><h2>Rendimentos</h2><p>Módulo em preparação.</p></section>
-        <section id="expenses" class="module-view"><h2>Despesas</h2><p>Custos fixos, assinaturas e gastos variáveis — módulo em preparação.</p></section>
+        <section id="income" class="module-view"><h2>Rendimentos</h2><p>Módulo de rendimentos recorrentes em preparação. Receitas efetivas já podem ser registradas em Movimentações.</p></section>
+        <section id="expenses" class="module-view"><h2>Despesas</h2><p>Custos fixos, assinaturas e gastos variáveis — módulo em preparação. Despesas efetivas já podem ser registradas em Movimentações.</p></section>
         <section id="cards" class="module-view"><h2>Cartões</h2><p>Módulo em preparação.</p></section>
         <section id="goals" class="module-view"><h2>Metas</h2><p>Módulo em preparação.</p></section>
         <section id="investments" class="module-view"><h2>Investimentos</h2><p>Módulo em preparação.</p></section>
@@ -181,8 +183,8 @@
             <div><h2 id="categories-heading">Minhas categorias</h2><p class="muted">Dê um lugar para cada entrada e saída do seu dinheiro.</p></div>
             <button id="category-add" type="button">+ Nova categoria</button>
           </div>
-          <div class="module-toolbar" style="margin-bottom:0">
-            <div><label for="category-filter">Mostrar</label> <select id="category-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
+          <div class="module-toolbar filter-toolbar">
+            <div class="filter-field"><label for="category-filter">Mostrar</label> <select id="category-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
             <button id="category-refresh" type="button" class="button-secondary">Atualizar</button>
           </div>
           <p id="categories-status" class="component-status" role="status" aria-live="polite"></p>
@@ -223,6 +225,6 @@
     }
   }, 15000);
   </script>
-  <script type="module" src="./JS/app.js?v=7"></script>
+  <script type="module" src="./JS/app.js?v=8"></script>
 </body>
 </html>

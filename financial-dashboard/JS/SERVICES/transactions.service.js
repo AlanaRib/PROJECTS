@@ -1,21 +1,11 @@
-import { supabase, execute } from '../CORE/database.js?v=1';
-import { today } from './accounts.service.js?v=3';
+import { supabase, execute, readAll } from '../CORE/database.js?v=2';
+import { today } from './accounts.service.js?v=4';
 
 export const transactionTypes = Object.freeze({ income: 'Receita', expense: 'Despesa', transfer: 'Transferência' });
 export const paymentMethods = Object.freeze({ pix: 'Pix', debit: 'Débito', cash: 'Dinheiro', bank_transfer: 'Transferência bancária', boleto: 'Boleto', other: 'Outro' });
 const fields = 'id,type,description,amount,transaction_date,account_id,destination_account_id,category_id,payment_method,notes';
 
-// Não truncar silenciosamente na paginação padrão do PostgREST.
-export async function readAll(queryFactory) {
-  const rows = [];
-  for (let offset = 0; ;) {
-    const page = await execute(queryFactory().range(offset, offset + 199));
-    if (!Array.isArray(page)) throw new Error('Resposta de consulta inválida.');
-    if (!page.length) return rows;
-    rows.push(...page);
-    offset += page.length;
-  }
-}
+export { readAll };
 
 export function monthBounds(month) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '0001-01' || month > today().slice(0, 7)) throw new Error('Selecione um mês válido, não futuro.');
