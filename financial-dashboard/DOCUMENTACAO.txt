@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Requisitos, arquitetura e estado da implementação | v0.4 | 10/12/2026
+Requisitos, arquitetura e estado da implementação | v0.5 | 10/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -225,6 +225,8 @@ executar em ordem:
   3) DATABASE/02_foundation.sql
   4) DATABASE/02a_allow_deletion.sql
   5) DATABASE/03_transactions.sql
+  6) DATABASE/04_integrity.sql (migração incremental de integridade)
+  7) DATABASE/TESTS/04_integrity_checks.sql (verificação de leitura, não migração)
 Não reexecutar indiscriminadamente migrações já aplicadas; verificar objetos
 e estado do ambiente antes de qualquer alteração. Não apagar dados.
 Configurar JS/CORE/supabase.js com URL e chave pública anon/publishable do
@@ -248,7 +250,8 @@ IMPLEMENTADO
 - Categorias: receitas/despesas, cadastro, edição, filtros, paleta e cor
   personalizada, desativação/reativação e exclusão confirmada.
   Cards compactos uniformes (240 x 104 px em telas com espaço suficiente).
-- Migrações de segurança, fundação, exclusão e movimentações.
+- Migrações de segurança, fundação, exclusão, movimentações e integridade.
+  04_integrity.sql versionada; aplicação e testes no ambiente ativo pendentes.
 
 PARCIAL
 - Segurança: interface verifica sessão e autorização via is_financial_owner()
@@ -285,6 +288,8 @@ VALIDAÇÃO
 10/12: verificação explícita de autorização no login e na recuperação de
   sessão; preservação de ACCESS_DENIED mesmo se o logout falhar.
   Testes no ambiente ativo pendentes.
+10/12: migração incremental de integridade, restrição dos campos de INSERT
+  e roteiro de verificação estrutural e de saldos. Execução SQL pendente.
 
 19. PLANO DE REGULARIZAÇÃO E CONTINUIDADE
 1) Documentação, README e organização das informações.
@@ -306,3 +311,35 @@ Após a aprovação e a escrita autorizada, conferir os arquivos publicados.
 Não marcar como testado o que foi apenas inspecionado. Preservar requisitos
 aprovados, não incluir dados privados e não modificar branches ou fazer merge
 como parte de uma simples atualização documental.
+
+21. INTEGRIDADE E VALIDAÇÃO DO BANCO (PARTE 3)
+- Migração 04_integrity.sql: impede saldo inicial NaN e datas de referência
+  infinitas ou futuras, inclusive via API direta. A validação usa a data
+  de America/Sao_Paulo, igual ao serviço de contas. Saldo negativo é permitido.
+- A migração aborta integralmente se houver registros inválidos; não corrige
+  dados automaticamente. Não reexecutar as migrações 01 a 03 já aplicadas.
+- INSERT autenticado limitado a campos de negócio: IDs, proprietário,
+  timestamps e moeda fixa de preferências ficam a cargo dos defaults.
+  Serviços futuros não devem enviar esses campos sem migração aprovada.
+- RLS, UPDATE, DELETE, FKs RESTRICT, validações de movimentações e a view
+  account_balances permanecem inalterados. Contas/categorias vinculadas
+  não podem ser excluídas; desativação preserva referências.
+- Correções do saldo inicial e da data de abertura continuam permitidas
+  conforme a regra existente: a data não pode excluir movimentações anteriores.
+  Correções de saldo inicial recalculam o histórico; uma política específica
+  de ajustes/auditoria deverá ser definida antes de bloquear essa edição.
+- A view continua calculando saldo efetivo contínuo; o front-end ainda
+  exibe saldo inicial. Integração de movimentações/saldos fica na Parte 4.
+- Após aplicar 04 no ambiente de teste, executar TESTS/04_integrity_checks.sql
+  como administrador. O script é de leitura e não substitui testes de RLS
+  com sessões reais nem testa o comportamento de todos os triggers.
+- Testes funcionais pendentes, em ambiente descartável: CRUD de contas e
+  categorias; rejeitar data futura, NaN, IDs e metadados fornecidos pelo
+  cliente; validar usuário anônimo/não autorizado e isolamento de usuários;
+  impedir exclusão de conta/categoria vinculada; preservar vínculos inativos;
+  rejeitar categorias incompatíveis e datas de movimento inválidas.
+- Cenário de saldo de teste: A inicia com 100, B com 50; receita de 30 em A,
+  despesa de 10 em A, transferência de 20 de A para B. Esperado A=100, B=70,
+  total=170. Testar edição e exclusão de movimento e mudança de mês.
+- Não houve execução PostgreSQL/Supabase nesta preparação; a inspeção e
+  validação do patch Git não garantem execução correta da migração.
