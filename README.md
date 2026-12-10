@@ -53,6 +53,20 @@ O projeto combina simulação comportamental, animações em tempo real e explic
 
 ---
 
+### Dashboard financeiro pessoal
+
+Aplicação web de organização financeira individual, com identidade visual inspirada em um lago e um sapinho professor em pixel art.
+
+**Escopo:** contas, categorias, movimentações, rendimentos, despesas, assinaturas, cartões, metas e investimentos.
+
+**Tecnologias:** HTML, CSS, JavaScript (ES Modules), Supabase Auth e PostgreSQL.
+
+**Status:** Em desenvolvimento. Autenticação, contas e categorias possuem implementação; a estrutura SQL de movimentações e cálculo de saldos está versionada. A interface de movimentações, os indicadores reais, o mascote e os demais módulos ainda estão pendentes. Os arquivos podem variar entre branches; consultar a documentação junto à versão do código em análise.
+
+[Explorar projeto](./financial-dashboard/) · [Histórico de desenvolvimento](https://github.com/AlanaRib/PROJECTS/commits/financial-dashboard/financial-dashboard/)
+
+---
+
 ## Sobre o desenvolvimento
 
 Os projetos deste repositório exploram diferentes áreas e conceitos:
