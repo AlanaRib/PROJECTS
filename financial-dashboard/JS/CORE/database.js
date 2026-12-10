@@ -10,4 +10,16 @@ export async function execute(query, timeout = 15000) {
     return data;
   } finally { clearTimeout(timer); }
 }
+// Não truncar silenciosamente na paginação padrão do PostgREST.
+export async function readAll(queryFactory) {
+  const rows = [];
+  for (let offset = 0; ;) {
+    const page = await execute(queryFactory().range(offset, offset + 199));
+    if (!Array.isArray(page)) throw new Error('Resposta de consulta inválida.');
+    if (!page.length) return rows;
+    rows.push(...page);
+    offset += page.length;
+  }
+}
+
 export { supabase };

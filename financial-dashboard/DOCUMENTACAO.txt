@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Requisitos, arquitetura e estado da implementação | v0.6 | 10/12/2026
+Requisitos, arquitetura e estado da implementação | v0.7 | 10/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -170,11 +170,12 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
   demais módulos são placeholders. login.html: acesso por e-mail e senha.
 - CSS/theme.css: tokens, Nunito e paleta do lago; base.css: estilos globais;
   layout.css: estrutura responsiva; components.css: contas, categorias,
-  formulários e ações; login.css: tela de acesso.
+  movimentações, formulários, indicadores e ações; login.css: tela de acesso.
 - JS/app.js: inicialização, sessão e módulos; router.js: navegação;
   login.js: formulário de autenticação.
 - JS/CORE/supabase.js: cliente compartilhado (somente chave pública);
-  auth.js: sessão, login, autorização e logout; database.js: consultas e timeout.
+  auth.js: sessão, login, autorização e logout; database.js: consultas, timeout
+  e paginação compartilhada; dom.js: criação de elementos, botões e estados.
 - JS/SERVICES/accounts.service.js e categories.service.js: validação e CRUD.
 - JS/VIEWS/accounts.js e categories.js: formulários, listagem, filtros e ações.
 - DATABASE/: migrações SQL versionadas; ASSETS/{mascot,icons,decorations}/:
@@ -295,7 +296,9 @@ VALIDAÇÃO
 10/12: migração incremental de integridade, restrição dos campos de INSERT
   e roteiro de verificação estrutural e de saldos. Execução SQL pendente.
 10/12: CRUD de movimentações e integração de indicadores realizados;
-  testes de interface e Supabase ativo pendentes.
+  testes no Supabase ativo pendentes.
+10/12: revisão visual e estrutural, sem alteração da identidade aprovada.
+  Navegação, componentes, consultas paginadas e mensagens padronizadas.
 
 19. PLANO DE REGULARIZAÇÃO E CONTINUIDADE
 1) Documentação, README e organização das informações.
@@ -378,3 +381,31 @@ como parte de uma simples atualização documental.
   já existe antes de repetir. A exclusão não confirmada segue o mesmo bloqueio.
 - Pendências: teste no navegador com Supabase, RLS, CRUD e saldos; gráficos,
   recorrências, crédito, metas, investimentos e demais funcionalidades futuras.
+
+23. REVISÃO VISUAL E ESTRUTURAL (PARTE 5)
+- Mantidos paleta, fonte Nunito, habitat, estrutura e cards compactos de
+  categorias (240 x 104 px quando houver espaço); telas estreitas adaptam
+  largura, filtros e campos. Nome truncado continua disponível como texto e
+  também por tooltip. Não há nova arte do mascote nesta etapa.
+- Roteador controla visibilidade por hidden e seleção por aria-current;
+  removidas regras provisórias de :target que conflitavam com a navegação.
+- DOM compartilhado usa textContent, sem interpretar descrições como HTML.
+  Componentes de movimentações têm tipo textual, bordas e sinais de valores
+  (receita +, despesa -, transferência sem sinal); cálculo permanece inalterado.
+- Dados realizados da visão geral são listas de valores, não gráficos.
+  Estados indisponíveis e erros são explícitos; mês e saldo mantêm a semântica
+  da Parte 4. Carregamento da visão geral tem controle da consulta mais recente.
+- Serviços compartilham paginação com ordenação estável e consulta de
+  categorias pertence à camada de serviços. A lista de categorias também
+  passa a ser paginada; não há alteração no contrato SQL nem nas permissões.
+- Formulário de movimentações bloqueia campos durante gravação/incerteza;
+  campos condicionais permanecem desabilitados quando ocultos. Após falha,
+  preservar o mês do lançamento e Todos, e exigir recarga bem-sucedida antes
+  de nova operação. A ação rápida não abre formulário automaticamente se
+  estava bloqueada por gravação incerta; primeiro permite conferir a lista.
+- Validação local: 15 grupos de testes em Chromium com autenticação e
+  respostas de banco simuladas; rotas, saldos, paginação, formulários, falhas
+  de gravação/recarga e quatro larguras (1280, 768, 390 e 320 px).
+  Ambiente offline: HTML/CSS inseridos na página de teste, módulos JS
+  transpilados em memória e fonte externa não carregada. Não substitui
+  verificação de carregamento normal, RLS, migrações e dados reais no Supabase.

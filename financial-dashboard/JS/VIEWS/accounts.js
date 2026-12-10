@@ -1,19 +1,8 @@
-import { accountTypes, today, listAccountBalances, createAccount, updateAccount, setAccountActive, deleteAccount } from '../SERVICES/accounts.service.js?v=3';
+import { el, button, setStatus } from '../CORE/dom.js?v=1';
+import { accountTypes, today, listAccountBalances, createAccount, updateAccount, setAccountActive, deleteAccount } from '../SERVICES/accounts.service.js?v=4';
 
 import { cents, formatCents, sumCents } from '../CORE/money.js?v=1';
 const dateLabel = value => value.split('-').reverse().join('/');
-function el(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text != null) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-function button(text, action, secondary = false) {
-  const b = el('button', text, secondary ? 'button-secondary' : '');
-  b.type = 'button';
-  b.addEventListener('click', action);
-  return b;
-}
 
 export function initAccounts(router) {
   const root = document.querySelector('#accounts');
@@ -36,8 +25,7 @@ export function initAccounts(router) {
   }
 
   function notify(text, isError = false) {
-    status.textContent = text;
-    status.dataset.error = String(isError);
+    setStatus(status, text, isError);
   }
   function setBusy(value) {
     busy = value;
@@ -67,12 +55,11 @@ export function initAccounts(router) {
       badge.dataset.active = String(account.is_active);
       heading.append(name, badge);
       const actions = el('div', null, 'component-actions');
-      actions.append(button('Editar', () => openForm(account), true),
-        button(account.is_active ? 'Desativar' : 'Reativar', () => toggle(account), true));
-        const remove = button('Excluir', () => removePermanently(account), true);
-        remove.className = 'button-danger';
-        remove.setAttribute('aria-label', 'Excluir permanentemente ' + account.name);
-        actions.append(remove);
+      actions.append(button('Editar', () => openForm(account)),
+        button(account.is_active ? 'Desativar' : 'Reativar', () => toggle(account)));
+      const remove = button('Excluir', () => removePermanently(account), 'button-danger');
+      remove.setAttribute('aria-label', 'Excluir permanentemente ' + account.name);
+      actions.append(remove);
       card.append(heading, el('p', accountTypes[account.type] || 'Outra', 'muted'),
         el('p', 'Saldo atual', 'field-caption'),
         el('p', formatCents(cents(account.current_balance)), 'account-amount'),

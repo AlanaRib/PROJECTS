@@ -1,4 +1,4 @@
-import { supabase, execute } from '../CORE/database.js?v=1';
+import { supabase, execute, readAll } from '../CORE/database.js?v=2';
 const fields = 'id,name,type,color,icon,is_active';
 export const categoryTypes = Object.freeze({ income: 'Receita', expense: 'Despesa' });
 export const categoryColors = Object.freeze(['#B8C568','#74854B','#43563D','#92B8B3','#628E9D','#E9A49F','#AF6952','#EDBD65','#A39AB8','#493329','#E8D8BF','#FAF1E6']);
@@ -13,7 +13,10 @@ export function validateCategory(values) {
   return { name, type, color: color.toUpperCase() };
 }
 export function listCategories() {
-  return execute(supabase.from('categories').select(fields).order('type').order('is_active', { ascending: false }).order('name'));
+  return readAll(() => supabase.from('categories').select(fields).order('type').order('is_active', { ascending: false }).order('name').order('id'));
+}
+export function listTransactionCategories() {
+  return readAll(() => supabase.from('categories').select('id,name,type,is_active').order('name').order('id'));
 }
 export function createCategory(values) {
   return execute(supabase.from('categories').insert(validateCategory(values)).select(fields).single());

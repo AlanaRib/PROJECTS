@@ -1,17 +1,6 @@
-import { categoryTypes, categoryColors, listCategories, createCategory, updateCategory, setCategoryActive, deleteCategory } from '../SERVICES/categories.service.js?v=2';
+import { el, button, setStatus } from '../CORE/dom.js?v=1';
+import { categoryTypes, categoryColors, listCategories, createCategory, updateCategory, setCategoryActive, deleteCategory } from '../SERVICES/categories.service.js?v=3';
 
-function el(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text != null) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-function button(text, action) {
-  const b = el('button', text, 'button-secondary');
-  b.type = 'button';
-  b.addEventListener('click', action);
-  return b;
-}
 function safeColor(value) { return /^#[0-9a-f]{6}$/i.test(value ?? '') ? value : '#74854B'; }
 
 export function initCategories(router) {
@@ -23,7 +12,7 @@ export function initCategories(router) {
   const color = form.elements.namedItem('color'), palette = find('category-palette');
   let records = [], editing = null, busy = false, loaded = false;
   function notify(text, isError = false) {
-    status.textContent = text; status.dataset.error = String(isError);
+    setStatus(status, text, isError);
   }
   function setBusy(value) {
     busy = value;
@@ -62,13 +51,13 @@ export function initCategories(router) {
         const heading = el('div', null, 'category-heading');
         const dot = el('span', null, 'category-dot'); dot.style.backgroundColor = safeColor(category.color); dot.setAttribute('aria-hidden','true');
         const name = el('h3', category.name);
+        name.title = category.name;
         const badge = el('span', category.is_active ? 'Ativa' : 'Inativa', 'account-state');
         badge.dataset.active = String(category.is_active);
         heading.append(dot, name, badge);
         const actions = el('div', null, 'component-actions');
         actions.append(button('Editar', () => openForm(category)), button(category.is_active ? 'Desativar' : 'Reativar', () => toggle(category)));
-        const remove = button('Excluir', () => removePermanently(category), true);
-        remove.className = 'button-danger';
+        const remove = button('Excluir', () => removePermanently(category), 'button-danger');
         remove.setAttribute('aria-label', 'Excluir permanentemente ' + category.name);
         actions.append(remove);
         card.append(heading, actions); grid.append(card);
