@@ -49,6 +49,13 @@ async function initApp() {
       document.querySelector('#transaction-refresh').disabled = true;
     }
     try {
+      const { initIncome } = await withTimeout(import('./VIEWS/income.js?v=1'));
+      initIncome(router);
+    } catch {
+      setStatus(document.querySelector('#income-status'), 'Não foi possível carregar o módulo de rendimentos. Recarregue a página.', true);
+      for (const id of ['income-add','income-generate','income-refresh','income-month']) document.getElementById(id).disabled = true;
+    }
+    try {
       const { initDashboard } = await withTimeout(import('./VIEWS/dashboard.js?v=2'));
       initDashboard(router);
     } catch {

@@ -37,6 +37,9 @@
 .form-error { font-size:.85rem; }
 @media(max-width:580px) { .account-overview { grid-template-columns:1fr; } .component-dialog { padding:18px; } }
 
+.income-overview { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:580px) { .income-overview { grid-template-columns:1fr; } }
+
 /* Categorias: agrupamento e seleção acessível de cores. */
 .category-section { margin-top:24px; }
 .category-section-title { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding-bottom:8px; }

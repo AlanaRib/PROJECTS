@@ -71,6 +71,11 @@ confirme que a restauração é possível em ambiente separado.
 | Editar movimentação com vínculo inativo existente | Vínculo preservado na mesma função; novo vínculo inativo rejeitado |
 | Receitas, despesas e transferências | Valores e saldos conferem com cenário da seção 3 |
 | Falha de gravação e recargas consecutivas | Mês do lançamento e Todos; novas gravações só após recarga bem-sucedida |
+| Rendimentos: geração mensal, semanal, a cada 14 dias, anual e única | Datas corretas, meses curtos ajustados; gerar novamente não duplica e editar origem preserva snapshots |
+| Rendimentos: confirmação, resposta perdida e concorrência | Uma única receita vinculada; valor efetivo afeta saldo uma vez; reconsulta restaura estado |
+| Rendimentos: categoria prevista arquivada após geração | Se houver outra categoria de receita ativa, exigir escolha explícita, manter categoria prevista original e registrar a escolhida apenas na receita efetiva; rejeitar categoria inativa, de despesa, inexistente ou de outro proprietário também via RPC; sem categorias de receita ativas, orientar cadastro/reativação |
+| Rendimentos: RLS e RPCs | Anônimo, não autorizado e IDs de outro proprietário rejeitados; escrita direta de previsões bloqueada |
+| Rendimentos: correção e exclusão | Desfazer restaura previsão e recalcula saldo; exclusão direta da receita vinculada bloqueada; origem com histórico preservada |
 | Falha de consulta e mudança rápida de mês | Dados indisponíveis em vez de zero falso; resposta antiga não sobrescreve visão geral |
 | Ação rápida após gravação incerta | Lista disponível para conferência; sem abrir formulário automaticamente |
 | Login/logout e falhas de rede | Mensagens corretas, sem liberar interface por falha de autorização |

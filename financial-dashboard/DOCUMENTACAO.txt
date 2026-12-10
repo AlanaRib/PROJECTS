@@ -43,9 +43,17 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
   a exclusão é bloqueada; usar desativação.
 - Transferências internas não são receita nem despesa.
 - Rendimentos separados por origem, sem divisão obrigatória por finalidade.
-- Cadastro proposto: nome, categoria personalizável, valor, dia de recebimento,
-  frequência e situação prevista/recebida.
-- Registrar entradas efetivas no saldo da conta correspondente.
+- Cadastro: nome, categoria de receita, valor previsto, primeiro recebimento,
+  frequência (única, semanal, a cada 14 dias, mensal ou anual), ativo/inativo.
+- Previsões por mês geradas por ação explícita. Cada origem/mês já gerado
+  preserva os snapshots; alterações afetam meses ainda não gerados. Não há
+  reconstrução automática de meses passados nem cancelamento de previsões.
+- Meses curtos usam o último dia para frequência mensal/anual; as demais
+  usam a data inicial como referência. Desativar impede novas previsões.
+- Confirmação atômica registra uma receita efetiva, vinculada à previsão.
+  Valor, data e categoria reais podem divergir; a categoria efetiva precisa
+  ser uma receita ativa, mesmo se a prevista foi arquivada. O saldo usa
+  somente movimentações efetivas.
 
 5. CUSTOS FIXOS
 - Assinaturas são parte dos custos fixos, não módulo independente.
@@ -166,8 +174,8 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 14. ARQUITETURA IMPLEMENTADA E ORGANIZAÇÃO DOS ARQUIVOS
 - Aplicação estática em HTML, CSS e JavaScript ES Modules, com roteamento por
   hash, sem etapa de build. Supabase JS 2.49.4 carregado por CDN.
-- index.html: visão geral, movimentações, contas e categorias (em Configurações);
-  demais módulos são placeholders. login.html: acesso por e-mail e senha.
+- index.html: visão geral, movimentações, contas, rendimentos e categorias
+  (em Configurações); demais módulos são placeholders. login.html: acesso.
 - CSS/theme.css: tokens, Nunito e paleta do lago; base.css: estilos globais;
   layout.css: estrutura responsiva; components.css: contas, categorias,
   movimentações, formulários, indicadores e ações; login.css: tela de acesso.
@@ -232,6 +240,7 @@ executar em ordem:
   5) DATABASE/03_transactions.sql
   6) DATABASE/04_integrity.sql (migração incremental de integridade)
   7) DATABASE/TESTS/04_integrity_checks.sql (verificação de leitura, não migração)
+  8) DATABASE/05_income.sql (rendimentos; validar primeiro em ambiente de teste)
 Não reexecutar indiscriminadamente migrações já aplicadas; verificar objetos
 e estado do ambiente antes de qualquer alteração. Não apagar dados.
 Configurar JS/CORE/supabase.js com URL e chave pública anon/publishable do
@@ -272,8 +281,11 @@ PARCIAL
 - Identidade visual: paleta, Nunito e layout implementados; mascote,
   sprites, animações e decorações finais ainda pendentes.
 
+- Rendimentos: origens, previsões mensais e confirmação vinculada à receita;
+  código proposto nesta revisão, dependente de migração 05 e validação real.
+
 PLANEJADO
-- Rendimentos, despesas fixas/variáveis, assinaturas e automação Gmail,
+- Despesas fixas/variáveis, assinaturas e automação Gmail,
   cartões/faturas/parcelas, metas/orçamentos, investimentos, pendências,
   gráficos, preferências, backup/exportação e hospedagem.
 
@@ -451,3 +463,27 @@ como parte de uma simples atualização documental.
 - Permanecem pendentes política de correção/auditoria de histórico,
   idempotência, backup/restauração e demais módulos previstos no escopo.
   Nenhum dado ou configuração do banco foi alterado nesta preparação.
+
+25. RENDIMENTOS (PROPOSTA DE NOVO MÓDULO)
+- 05_income.sql: origens, previsões e vínculo único com movimentação efetiva;
+  RLS por proprietário, permissões restritas e RPCs de geração/confirmação/
+  desfazimento com verificação explícita de autorização e locks por registro.
+- JS/SERVICES/income.service.js e JS/VIEWS/income.js; rota income existente.
+  Totais agrupados pelo mês previsto; o dashboard usa a data efetiva da receita.
+- Editar ou desativar origem não altera previsões existentes; exclusão de origem
+  vinculada é bloqueada. Categoria referenciada não pode mudar de tipo.
+- Na confirmação, selecionar uma categoria de receita ativa: a prevista é
+  sugerida se continuar ativa; caso contrário, exigir escolha explícita.
+  A RPC valida proprietário, tipo e atividade da categoria efetiva no banco.
+  A previsão mantém sua categoria original e o card distingue as duas.
+  Sem categorias de receita ativas, orientar cadastro ou reativação.
+- Recebimento vinculado pode ser editado em Movimentações, mas não pode mudar
+  de tipo nem ser excluído diretamente. Desfazer no módulo remove a receita
+  vinculada e restaura a previsão; exige confirmação e não é trilha de auditoria.
+- Repetir confirmação da mesma previsão após resposta perdida retorna o ID
+  existente. Não garante deduplicação de receitas cadastradas manualmente.
+- Geração é explícita e usa configuração atual para meses ainda não gerados.
+  A projeção geral, saldo livre e demais módulos não são alterados.
+- Testes de serviço, totais e seleção de categoria no formulário real com
+  DOM e Supabase simulados incluídos na suíte offline. Execução integral,
+  migração, RLS, RPCs concorrentes e validação visual pendentes até registro.

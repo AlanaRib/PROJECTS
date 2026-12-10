@@ -22,6 +22,7 @@ const { validateAccount, today } = await load('SERVICES/accounts.service.js?v=4'
 const { validateCategory } = await load('SERVICES/categories.service.js?v=3');
 const { validateTransaction, monthBounds } = await load('SERVICES/transactions.service.js?v=2');
 const { summarize } = await load('VIEWS/dashboard.js?v=2');
+const income = await load('SERVICES/income.service.js?v=1');
 const day = '2020-01-15';
 const accounts = [
   { id: 'a', is_active: true, balance_start_date: '2020-01-01' },
@@ -126,6 +127,126 @@ test('read errors are not converted into empty lists', async () => {
   const error = new Error('simulated query failure');
   await assert.rejects(execute({ abortSignal: async () => ({ data: null, error }) }), e => e === error);
   await assert.rejects(readAll(() => ({ range: () => ({ abortSignal: async () => ({ data: null, error: null }) }) })), /inválida/);
+});
+
+test('income source and receipt validation, including future forecasts', () => {
+  const source = { name:' Salário ', category_id:'salary', amount:'100,50', first_date:'2099-01-31', frequency:'monthly' };
+  assert.equal(income.validateIncomeSource(source,categories).amount,'100.50');
+  for (const change of [{category_id:'food'},{amount:'0'},{first_date:'2020-02-30'},{frequency:'daily'}]) assert.throws(()=>income.validateIncomeSource({...source,...change},categories));
+  assert.deepEqual(income.incomeMonthBounds('2099-12'),['2099-12-01','2100-01-01']);
+  assert.throws(()=>income.incomeMonthBounds('2020-13'));
+  const receipt = {account_id:'a',date:day,amount:'90,25',payment_method:'pix',category_id:'salary'};
+  assert.equal(income.validateIncomeReceipt(receipt,accounts,categories).p_amount,'90.25');
+  assert.equal(income.validateIncomeReceipt(receipt,accounts,categories).p_category,'salary');
+  const available=[...categories,{id:'archived-income',type:'income',is_active:false}];
+  for (const change of [{account_id:'closed'},{date:'9999-01-01'},{date:'2019-12-31'},{amount:'1.001'},{category_id:'food'},{category_id:'archived-income'},{category_id:'missing'},{category_id:''}]) assert.throws(()=>income.validateIncomeReceipt({...receipt,...change},accounts,available));
+});
+test('income totals keep forecast, actual receipt and outstanding forecast separate', () => {
+  const rows = [{planned_amount:'100.00',transaction_id:'r',transaction:{id:'r',amount:'90.00'}},{planned_amount:'20.10',transaction_id:null}];
+  assert.deepEqual(income.incomeTotals(rows),{planned:12010n,received:9000n,pending:2010n});
+  assert.throws(()=>income.incomeTotals([{planned_amount:'1',transaction_id:'missing'}]));
+});
+test('income receipt delegates to a single RPC keyed by occurrence', async () => {
+  const original=supabase.rpc, calls=[];
+  try {
+    supabase.rpc=(name,args)=>({abortSignal:async()=>{calls.push([name,args]);return {data:'receipt-id',error:null};}});
+    const row=Object.freeze({id:'forecast-id',category_id:'archived-income'});
+    const values={account_id:'a',date:day,amount:'20.00',payment_method:'pix',category_id:'salary'};
+    assert.equal(await income.receiveIncome(row,values,accounts,categories),'receipt-id');
+    assert.equal(await income.receiveIncome(row,values,accounts,categories),'receipt-id');
+    assert.deepEqual(calls[0],calls[1]); assert.equal(calls[0][0],'receive_income');
+    assert.equal(calls[0][1].p_occurrence,'forecast-id'); assert.equal(calls[0][1].p_category,'salary');
+    assert.equal(row.category_id,'archived-income');
+    assert.throws(()=>income.receiveIncome(row,{...values,category_id:'food'},accounts,categories));
+    assert.equal(calls.length,2);
+  } finally {supabase.rpc=original;}
+});
+
+test('income confirmation can replace an archived forecast category without changing the forecast', async () => {
+  const { initIncome } = await load('VIEWS/income.js?v=1');
+  const globals=Object.getOwnPropertyDescriptors(globalThis), nodes=new Map();
+  function node() {
+    const handlers=new Map();
+    return {
+      value:'',disabled:false,open:false,dataset:{},children:[],textContent:'',
+      addEventListener(type,fn){handlers.set(type,fn);},
+      async emit(type){return handlers.get(type)?.({preventDefault(){}});},
+      append(...children){this.children.push(...children);},
+      replaceChildren(...children){this.children=children;},
+      add(child){this.children.push(child);},
+      querySelectorAll(selector){return selector==='button'?this.children.flatMap(c=>[...(c.type==='button'?[c]:[]),...(c.querySelectorAll?.('button')??[])]):[];},
+      setAttribute(){},focus(){},showModal(){this.open=true;},close(){this.open=false;}
+    };
+  }
+  const get=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
+  function setupForm(id,names) {
+    const form=get(id), fields=new Map(names.map(name=>[name,node()]));
+    form.elements={namedItem:name=>fields.get(name)};
+    form.fields=fields;
+    form.reset=()=>{for(const f of fields.values())f.value='';};
+    form.querySelectorAll=()=>[...fields.values()];
+    return form;
+  }
+  setupForm('income-source-form',['name','category_id','amount','first_date','frequency']);
+  const receipt=setupForm('income-receipt-form',['account_id','category_id','date','amount','payment_method']);
+  const forecast=Object.freeze({id:'forecast',source_id:'source',name:'Rendimento',category_id:'planned',planned_date:day,planned_amount:'100.00',transaction_id:null});
+  let rows=[forecast];
+  const original={id:'planned',name:'Categoria original',type:'income',is_active:false};
+  const alternative={id:'alternative',name:'Outra receita',type:'income',is_active:false};
+  const expenseCategory={id:'expense',name:'Despesa',type:'expense',is_active:true};
+  const options=[original,alternative,expenseCategory], calls=[];
+  const originalFrom=supabase.from, originalRpc=supabase.rpc;
+  const list=get('income-occurrences'), dialog=get('income-receipt-dialog');
+  const category=receipt.fields.get('category_id');
+  const confirmButton=()=>list.querySelectorAll('button').find(b=>b.textContent==='Confirmar recebimento');
+  try {
+    globalThis.document={querySelector:()=>({querySelector:selector=>get(selector.slice(1)),setAttribute(){}}),createElement:node,addEventListener(){},dispatchEvent(){}};
+    globalThis.Option=class {constructor(label,value){this.label=label;this.value=value;}};
+    globalThis.FormData=class {constructor(form){this.entries=[...form.fields].filter(([,f])=>!f.disabled).map(([key,f])=>[key,f.value]);}[Symbol.iterator](){return this.entries[Symbol.iterator]();}};
+    supabase.from=table=>{
+      let offset=0;
+      const q={select(){return q;},order(){return q;},gte(){return q;},lt(){return q;},range(value){offset=value;return q;},async abortSignal(){
+        const data=({income_sources:[],income_occurrences:rows,accounts:[{...accounts[0],name:'Conta A'}],categories:options})[table];
+        assert.ok(data,'unexpected table '+table);return {data:data.slice(offset,offset+200),error:null};
+      }};
+      return q;
+    };
+    supabase.rpc=(name,args)=>({async abortSignal(){
+      calls.push([name,args]);
+      rows=[{...forecast,transaction_id:'receipt',transaction:{id:'receipt',amount:args.p_amount,transaction_date:args.p_date,account_id:args.p_account,category_id:args.p_category}}];
+      return {data:'receipt',error:null};
+    }});
+    initIncome({current:'dashboard'});
+    get('income-month').value='2020-01';
+    await get('income-refresh').emit('click');
+    assert.equal(confirmButton(),undefined,'no active income category must not offer confirmation');
+    assert.ok(list.children[0].children.some(c=>c.textContent.includes('Cadastre ou reative')));
+    original.is_active=true;alternative.is_active=true;
+    await get('income-refresh').emit('click');
+    await confirmButton().emit('click');
+    assert.equal(category.value,'planned','active original should be selected');
+    await get('income-receipt-cancel').emit('click');
+    original.is_active=false;
+    await get('income-refresh').emit('click');
+    await confirmButton().emit('click');
+    assert.equal(dialog.open,true);
+    assert.equal(category.value,'','archived original must require explicit selection');
+    assert.deepEqual(category.children.map(c=>c.value),['','alternative']);
+    assert.match(get('income-receipt-original-category').textContent,/Categoria original \(inativa\)/);
+    receipt.fields.get('account_id').value='a';
+    category.value='planned';await receipt.emit('submit');assert.equal(calls.length,0);
+    category.value='alternative';await receipt.emit('submit');
+    assert.equal(dialog.open,false);assert.equal(calls.length,1);
+    assert.equal(calls[0][0],'receive_income');assert.equal(calls[0][1].p_category,'alternative');
+    assert.equal(rows[0].category_id,'planned');assert.equal(forecast.category_id,'planned');
+    assert.ok(list.children[0].children.some(c=>c.textContent==='Categoria prevista: Categoria original (inativa)'));
+    assert.ok(list.children[0].children.some(c=>c.textContent==='Categoria recebida: Outra receita'));
+  } finally {
+    supabase.from=originalFrom;supabase.rpc=originalRpc;
+    for(const key of ['document','Option','FormData']) {
+      if(globals[key])Object.defineProperty(globalThis,key,globals[key]);else delete globalThis[key];
+    }
+  }
 });
 
 // Exercise the real view with minimal DOM and database doubles, without a browser.
