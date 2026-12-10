@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Resumo funcional e visual | v0.2 | 07/12/2026
+Requisitos, arquitetura e estado da implementação | v0.4 | 10/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -37,7 +37,10 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 
 4. CONTAS E RENDIMENTOS
 - Permitir múltiplas contas, mesmo com apenas uma cadastrada inicialmente.
-- Conta: nome, tipo, saldo inicial e status.
+- Conta: nome, tipo, saldo inicial, data de referência e status.
+- Contas e categorias permitem edição, desativação, reativação e exclusão
+  permanente confirmada quando não há movimentações vinculadas. Com histórico,
+  a exclusão é bloqueada; usar desativação.
 - Transferências internas não são receita nem despesa.
 - Rendimentos separados por origem, sem divisão obrigatória por finalidade.
 - Cadastro proposto: nome, categoria personalizável, valor, dia de recebimento,
@@ -124,8 +127,8 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 - Simulador de compras, cancelamento de assinaturas e cenários hipotéticos:
   explicitamente adiado para reavaliação futura.
 - Integração bancária direta e importação de extratos: fora da primeira versão.
-- Definir modelagem SQL, políticas de segurança, regras de conciliação,
-  mecanismo de backup, automação Gmail e implantação antes de usar dados reais.
+- Revisar e testar a modelagem SQL e políticas de segurança já implementadas;
+  definir regras de conciliação, backup, automação Gmail e implantação.
 - Validar cotas gratuitas e disponibilidade da hospedagem; não habilitar
   serviços pagos sem decisão expressa.
 
@@ -157,10 +160,149 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 - Paleta, composição, intensidade das decorações e demais detalhes serão
   ajustados iterativamente durante a implementação, não tratados como
   decisões visuais definitivas.
-- Nome final do projeto ainda em aberto; branch financial-dashboard é
-  provisória. Nenhuma alteração de nome ou hospedagem nesta revisão.
+- Nome final do projeto ainda em aberto. Nenhuma alteração de nome ou
+  hospedagem nesta revisão.
 
-STATUS
-Documentação inicial de requisitos e direção visual. Nenhuma aplicação
-implementada. Próxima etapa prevista: iniciar o código em 08/12/2026,
-testando a identidade visual durante o desenvolvimento.
+14. ARQUITETURA IMPLEMENTADA E ORGANIZAÇÃO DOS ARQUIVOS
+- Aplicação estática em HTML, CSS e JavaScript ES Modules, com roteamento por
+  hash, sem etapa de build. Supabase JS 2.49.4 carregado por CDN.
+- index.html: visão geral, navegação, contas e categorias (em Configurações);
+  demais telas são placeholders. login.html: acesso por e-mail e senha.
+- CSS/theme.css: tokens, Nunito e paleta do lago; base.css: estilos globais;
+  layout.css: estrutura responsiva; components.css: contas, categorias,
+  formulários e ações; login.css: tela de acesso.
+- JS/app.js: inicialização, sessão e módulos; router.js: navegação;
+  login.js: formulário de autenticação.
+- JS/CORE/supabase.js: cliente compartilhado (somente chave pública);
+  auth.js: sessão, login, autorização e logout; database.js: consultas e timeout.
+- JS/SERVICES/accounts.service.js e categories.service.js: validação e CRUD.
+- JS/VIEWS/accounts.js e categories.js: formulários, listagem, filtros e ações.
+- DATABASE/: migrações SQL versionadas; ASSETS/{mascot,icons,decorations}/:
+  pastas reservadas, ainda sem arte final.
+- Não existem serviços ou telas de movimentações nem gráficos Chart.js
+  integrados. GitHub Pages e automação Gmail continuam propostas.
+
+15. MODELO DE DADOS ATUAL (SQL VERSIONADO)
+- private.authorized_users: user_id (FK auth.users, PK). Lista de acesso
+  administrada privadamente. public.is_financial_owner(): verifica auth.uid().
+- public.accounts: id, user_id, name, type, initial_balance,
+  balance_start_date, is_active, created_at, updated_at.
+  Tipos: checking, savings, cash, digital, other. Saldo inicial em BRL.
+- public.categories: id, user_id, name, type (income/expense), color, icon,
+  is_active, created_at, updated_at. Nome único por usuário e tipo, ignorando
+  caixa e espaços externos. Campo icon existe no banco, sem editor na interface.
+- public.user_settings: user_id (PK), currency (BRL), timezone,
+  animations_enabled, created_at, updated_at. Sem interface de preferências.
+- public.transactions: id, user_id, type (income/expense/transfer),
+  description, amount positivo, transaction_date, account_id,
+  destination_account_id, category_id, payment_method, notes,
+  created_at, updated_at. Movimentações efetivas, sem data futura.
+  Receitas/despesas exigem categoria compatível e forma de pagamento;
+  transferência exige conta destino distinta, sem categoria ou forma de
+  pagamento. FK composta por proprietário impede vínculos entre usuários.
+  Pagamentos: pix, debit, cash, bank_transfer, boleto, other; crédito e
+  previsões serão tratados em módulos futuros.
+- FKs de movimentações para contas/categorias usam ON DELETE RESTRICT.
+  Triggers validam novos vínculos ativos, datas de referência e tipo de
+  categoria; impedem alterações incompatíveis com movimentações existentes.
+- public.account_balances: view security_invoker; calcula current_balance
+  por conta = initial_balance + entradas - saídas, contando transferência
+  uma vez em cada ponta e considerando a data de abertura inclusive até hoje
+  (America/Sao_Paulo). Ainda não consumida pelo front-end.
+- RLS nas tabelas financeiras: proprietário autorizado e user_id = auth.uid().
+  Privilégios explícitos, UPDATE limitado às colunas editáveis; exclusão
+  permitida para contas, categorias e movimentações conforme suas restrições.
+- Estrutura versionada não comprova por si só a configuração do banco ativo.
+
+16. INSTALAÇÃO E CONFIGURAÇÃO
+Para ambiente novo, criar projeto Supabase e usuário autorizado no Auth;
+desativar cadastro público nas configurações do Auth. No SQL Editor privado,
+executar em ordem:
+  1) DATABASE/01_security.sql
+  2) Inserir o UUID do usuário autorizado em private.authorized_users
+     (instrução comentada em 01_security.sql; substituir o placeholder
+     somente no SQL Editor, nunca no Git).
+  3) DATABASE/02_foundation.sql
+  4) DATABASE/02a_allow_deletion.sql
+  5) DATABASE/03_transactions.sql
+Não reexecutar indiscriminadamente migrações já aplicadas; verificar objetos
+e estado do ambiente antes de qualquer alteração. Não apagar dados.
+Configurar JS/CORE/supabase.js com URL e chave pública anon/publishable do
+projeto correspondente; nunca usar service_role/secret no navegador.
+Servir a pasta financial-dashboard via servidor HTTP local (ex.: Live Server);
+abrir login.html ou index.html, que redireciona quando não há sessão.
+Dependências externas exigem conexão. Hospedagem pública ainda a validar.
+Testes pendentes de ambiente: usuário autorizado, usuário não autorizado,
+sessão encerrada, acesso anônimo, CRUD/RLS, bloqueio de exclusão com vínculos,
+validações de movimentações e saldos. Nunca publicar dados de teste reais.
+
+17. ESTADO DA IMPLEMENTAÇÃO EM 10/12/2026
+Legenda: IMPLEMENTADO = código presente, não equivale a teste integral;
+PARCIAL = parte da funcionalidade presente; PLANEJADO = não implementado.
+
+IMPLEMENTADO
+- Estrutura HTML/CSS, navegação, tema e tipografia.
+- Login, logout, verificação de sessão, tratamento de falhas/timeout.
+- Contas: cadastro, edição, filtro por situação, desativação/reativação,
+  exclusão confirmada, consulta e soma dos saldos iniciais das contas ativas.
+- Categorias: receitas/despesas, cadastro, edição, filtros, paleta e cor
+  personalizada, desativação/reativação e exclusão confirmada.
+  Cards compactos uniformes (240 x 104 px em telas com espaço suficiente).
+- Migrações de segurança, fundação, exclusão e movimentações.
+
+PARCIAL
+- Segurança: interface verifica sessão e autorização via is_financial_owner()
+  antes de liberar o dashboard. Uma falha de logout não substitui o erro
+  ACCESS_DENIED; o acesso permanece bloqueado. RLS protege os dados no servidor.
+  Cadastro público, políticas e testes no ambiente ativo requerem conferência.
+- Movimentações: tabela, validações e cálculo de saldo disponíveis no SQL;
+  faltam serviços, interface e integração da view.
+- Dashboard: valores ilustrativos, filtro de mês desabilitado e gráficos
+  placeholders. Adicionar despesa apenas navega para tela em preparação.
+- Identidade visual: paleta, Nunito e layout implementados; mascote,
+  sprites, animações e decorações finais ainda pendentes.
+
+PLANEJADO
+- Rendimentos, despesas fixas/variáveis, assinaturas e automação Gmail,
+  cartões/faturas/parcelas, metas/orçamentos, investimentos, pendências,
+  gráficos reais, preferências, backup/exportação e hospedagem.
+
+VALIDAÇÃO
+- Nos testes relatados em 08/12: exclusão de categoria corrigida e
+  confirmada; cards compactos aprovados; execução SQL da etapa de
+  movimentações relatada como bem-sucedida após ajuste.
+- Revisão de 10/12: inspeção estática de código e histórico Git. Não houve
+  execução da aplicação, consulta ao banco ativo ou teste integral de RLS.
+  Não declarar essas verificações concluídas sem evidência.
+
+18. HISTÓRICO DE DESENVOLVIMENTO
+07/12: requisitos iniciais e direção visual aprovada.
+08/12: estrutura HTML, tema responsivo, navegação, autenticação Supabase,
+  correção de inicialização, fundação SQL, contas, categorias, exclusão
+  permanente, cards compactos e SQL de movimentações/account_balances.
+  Último commit funcional antes desta revisão: d184116.
+10/12: revisão documental para separar escopo, código e validações.
+10/12: verificação explícita de autorização no login e na recuperação de
+  sessão; preservação de ACCESS_DENIED mesmo se o logout falhar.
+  Testes no ambiente ativo pendentes.
+
+19. PLANO DE REGULARIZAÇÃO E CONTINUIDADE
+1) Documentação, README e organização das informações.
+2) Autenticação e segurança: autorização explícita, sessões, RLS, Auth.
+3) Banco e integridade: revisar migrações, referências, permissões e saldos.
+4) Movimentações e saldos: serviços e interface, consumir account_balances,
+   integrar indicadores reais; marcar indisponíveis os indicadores futuros.
+5) Revisão visual e estrutural sem redesenhar componentes aprovados.
+6) Validação final, conferência de Git e documentação.
+Depois, retomar os módulos planejados conforme as prioridades da usuária.
+
+20. PROCEDIMENTO DE ENCERRAMENTO
+A cada implementação: revisar código, executar testes possíveis, registrar
+testes que dependem do ambiente/usuária e preparar a atualização da documentação
+e do histórico. Antes de qualquer escrita no GitHub, apresentar repositório,
+branch, arquivos afetados e diff completo proposto. Aguardar aprovação explícita
+da usuária; não realizar commit, push, merge ou outra escrita sem autorização.
+Após a aprovação e a escrita autorizada, conferir os arquivos publicados.
+Não marcar como testado o que foi apenas inspecionado. Preservar requisitos
+aprovados, não incluir dados privados e não modificar branches ou fazer merge
+como parte de uma simples atualização documental.

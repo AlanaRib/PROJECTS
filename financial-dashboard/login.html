@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Entrar | Dashboard financeiro</title>
+  <link rel="stylesheet" href="./CSS/theme.css">
+  <link rel="stylesheet" href="./CSS/base.css">
+  <link rel="stylesheet" href="./CSS/login.css">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-habitat" aria-label="Seu cantinho financeiro">
+      <div class="login-pond" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="login-welcome">
+        <p class="eyebrow">Seu lago, seu ritmo</p>
+        <h1>Seu cantinho financeiro</h1>
+        <p>Um pequeno espaço para cuidar dos seus planos, no seu próprio ritmo.</p>
+        <p class="mascot-coming">O sapinho professor está chegando.</p>
+      </div>
+    </section>
+    <section class="login-card" aria-labelledby="login-title">
+      <p class="eyebrow">Acesso pessoal</p>
+      <h2 id="login-title">Bem-vinda de volta!</h2>
+      <p>Entre para acompanhar suas finanças.</p>
+      <form id="login-form" method="post">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <div class="password-row">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="toggle-password" aria-pressed="false">Mostrar</button>
+        </div>
+        <button id="login-submit" type="submit" disabled>Entrar</button>
+        <p id="login-status" role="status" aria-live="polite">Carregando autenticação…</p>
+      </form>
+      <p class="login-note">Acesso exclusivo à conta autorizada. Não há cadastro público.</p>
+      <noscript>Ative o JavaScript para entrar.</noscript>
+    </section>
+  </main>
+  <script>
+  setTimeout(function () {
+    var status = document.getElementById('login-status');
+    if (status.textContent === 'Carregando autenticação…') {
+      status.textContent = 'Não foi possível carregar o login. Atualize a página e confira a conexão.';
+    }
+  }, 15000);
+  </script>
+  <script type="module" src="./JS/login.js?v=3"></script>
+</body>
+</html>

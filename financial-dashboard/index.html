@@ -8,10 +8,13 @@
   <link rel="stylesheet" href="./CSS/theme.css">
   <link rel="stylesheet" href="./CSS/base.css">
   <link rel="stylesheet" href="./CSS/layout.css">
+  <link rel="stylesheet" href="./CSS/components.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
-  <div class="app-shell">
+  <p id="auth-status" role="status" style="padding: 24px;">Verificando sessão…</p>
+  <p id="auth-fallback" style="padding:0 24px;" hidden><a href="./login.html" style="text-decoration:underline;">Abrir tela de login</a></p>
+  <div class="app-shell" hidden>
     <aside class="sidebar" aria-label="Menu lateral">
       <a class="brand" href="#dashboard">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -38,7 +41,10 @@
           <p class="eyebrow">Seu cantinho de organização</p>
           <h1 id="page-title">Visão geral</h1>
         </div>
-        <button id="quick-expense" type="button" disabled>Adicionar despesa</button>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button id="quick-expense" type="button" disabled>Adicionar despesa</button>
+          <button id="logout" type="button">Sair</button>
+        </div>
       </header>
       <div id="app-view">
         <section id="dashboard" class="dashboard-view" aria-labelledby="dashboard-title">
@@ -104,20 +110,88 @@
             </section>
           </div>
         </section>
-        <section id="accounts" class="module-view"><h2>Contas</h2><p>Módulo em preparação.</p></section>
+        <section id="accounts" class="module-view" aria-labelledby="accounts-heading">
+          <div class="module-toolbar">
+            <div><h2 id="accounts-heading">Minhas contas</h2><p class="muted">Organize onde seu dinheiro está.</p></div>
+            <button id="account-add" type="button">+ Nova conta</button>
+          </div>
+          <div class="account-overview">
+            <div class="account-stat"><p class="muted">Saldo inicial das contas ativas</p><strong id="account-total">—</strong></div>
+            <div class="account-stat"><p class="muted">Contas ativas</p><strong id="account-count">—</strong></div>
+          </div>
+          <p class="demo-notice">Estes são os saldos iniciais cadastrados, não os saldos atuais. As movimentações serão integradas na próxima etapa.</p>
+          <div class="module-toolbar" style="margin-top:20px;margin-bottom:0">
+            <div><label for="account-filter">Mostrar</label> <select id="account-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
+            <button id="account-refresh" type="button" class="button-secondary">Atualizar</button>
+          </div>
+          <p id="accounts-status" class="component-status" role="status" aria-live="polite"></p>
+          <div id="account-list" class="account-grid"></div>
+          <dialog id="account-dialog" class="component-dialog" aria-labelledby="account-dialog-title">
+            <h2 id="account-dialog-title">Nova conta</h2>
+            <form id="account-form" class="component-form">
+              <label for="account-name">Nome da conta</label><input id="account-name" name="name" maxlength="120" required>
+              <label for="account-type">Tipo de conta</label><select id="account-type" name="type" required></select>
+              <label for="account-balance">Saldo inicial (R$)</label><input id="account-balance" name="initial_balance" inputmode="decimal" placeholder="0,00" required>
+              <label for="account-date">Data de referência do saldo</label><input id="account-date" name="balance_start_date" type="date" required>
+              <p class="muted">Informe o saldo existente na data escolhida. Não inclua novamente movimentações anteriores a essa referência.</p>
+              <p id="account-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button id="account-cancel" type="button" class="button-secondary">Cancelar</button><button id="account-save" type="submit">Salvar conta</button></div>
+            </form>
+          </dialog>
+        </section>
         <section id="income" class="module-view"><h2>Rendimentos</h2><p>Módulo em preparação.</p></section>
         <section id="expenses" class="module-view"><h2>Despesas</h2><p>Custos fixos, assinaturas e gastos variáveis — módulo em preparação.</p></section>
         <section id="cards" class="module-view"><h2>Cartões</h2><p>Módulo em preparação.</p></section>
         <section id="goals" class="module-view"><h2>Metas</h2><p>Módulo em preparação.</p></section>
         <section id="investments" class="module-view"><h2>Investimentos</h2><p>Módulo em preparação.</p></section>
         <section id="reviews" class="module-view"><h2>Pendências</h2><p>Módulo em preparação.</p></section>
-        <section id="settings" class="module-view"><h2>Configurações</h2><p>Módulo em preparação.</p></section>
+        <section id="settings" class="module-view" aria-labelledby="categories-heading">
+          <div class="module-toolbar">
+            <div><h2 id="categories-heading">Minhas categorias</h2><p class="muted">Dê um lugar para cada entrada e saída do seu dinheiro.</p></div>
+            <button id="category-add" type="button">+ Nova categoria</button>
+          </div>
+          <div class="module-toolbar" style="margin-bottom:0">
+            <div><label for="category-filter">Mostrar</label> <select id="category-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
+            <button id="category-refresh" type="button" class="button-secondary">Atualizar</button>
+          </div>
+          <p id="categories-status" class="component-status" role="status" aria-live="polite"></p>
+          <section class="category-section" aria-labelledby="categories-income-title">
+            <div class="category-section-title"><h3 id="categories-income-title">Receitas</h3><span class="muted" id="categories-income-count">—</span></div>
+            <div class="category-grid" id="categories-income"></div>
+          </section>
+          <section class="category-section" aria-labelledby="categories-expense-title">
+            <div class="category-section-title"><h3 id="categories-expense-title">Despesas</h3><span class="muted" id="categories-expense-count">—</span></div>
+            <div class="category-grid" id="categories-expense"></div>
+          </section>
+          <dialog id="category-dialog" class="component-dialog" aria-labelledby="category-dialog-title">
+            <h2 id="category-dialog-title">Nova categoria</h2>
+            <form id="category-form" class="component-form">
+              <label for="category-name">Nome da categoria</label><input id="category-name" name="name" maxlength="120" required>
+              <label for="category-type">Tipo</label><select id="category-type" name="type" required><option value="expense">Despesa</option><option value="income">Receita</option></select>
+              <p class="muted">Escolha uma cor da nossa paleta ou personalize abaixo.</p>
+              <div id="category-palette" class="category-palette" role="group" aria-label="Paleta de cores"></div>
+              <label for="category-color">Cor personalizada</label>
+              <div class="category-color-row"><input id="category-color" name="color" type="color" value="#74854B"><output id="category-color-label" for="category-color">#74854B</output></div>
+              <p id="category-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button id="category-cancel" type="button" class="button-secondary">Cancelar</button><button id="category-save" type="submit">Salvar categoria</button></div>
+            </form>
+          </dialog>
+        </section>
       </div>
       <footer class="app-footer"><p>Dashboard financeiro pessoal · Protótipo inicial</p></footer>
     </main>
   </div>
   <div id="notification-region" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
-  <script type="module" src="./JS/app.js"></script>
+  <script>
+  setTimeout(function () {
+    var status = document.getElementById('auth-status');
+    if (!status.hidden && status.textContent === 'Verificando sessão…') {
+      status.textContent = 'A verificação está demorando. Você pode abrir a tela de login.';
+      document.getElementById('auth-fallback').hidden = false;
+    }
+  }, 15000);
+  </script>
+  <script type="module" src="./JS/app.js?v=6"></script>
 </body>
 </html>
