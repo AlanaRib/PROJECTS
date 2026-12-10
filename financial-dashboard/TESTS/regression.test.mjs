@@ -128,6 +128,107 @@ test('read errors are not converted into empty lists', async () => {
   await assert.rejects(readAll(() => ({ range: () => ({ abortSignal: async () => ({ data: null, error: null }) }) })), /inválida/);
 });
 
+// Exercise the real view with minimal DOM and database doubles, without a browser.
+test('lost save response restores the launch month and blocks writes until reload succeeds', async () => {
+  const { initTransactions } = await load('VIEWS/transactions.js');
+  const globals = Object.getOwnPropertyDescriptors(globalThis);
+  const nodes = new Map(), fields = new Map();
+  function node() {
+    const handlers = new Map(), wrapper = { hidden: false };
+    return {
+      value: '', disabled: false, open: false, selectedIndex: 0, dataset: {}, children: [],
+      addEventListener(type, fn) { handlers.set(type, fn); },
+      async emit(type) { return handlers.get(type)?.({ preventDefault() {} }); },
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; },
+      add(child) { this.children.push(child); },
+      closest(selector) { return selector.includes('[hidden]') ? (wrapper.hidden ? wrapper : null) : wrapper; },
+      querySelectorAll(selector) { return selector === 'button' ? this.children.flatMap(c => [ ...(c.type === 'button' ? [c] : []), ...c.querySelectorAll('button') ]) : []; },
+      setAttribute() {}, focus() {}, showModal() { this.open = true; },
+      close() { this.open = false; this.emit('close'); }
+    };
+  }
+  const get = id => { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); };
+  const field = name => { if (!fields.has(name)) fields.set(name, node()); return fields.get(name); };
+  const form = get('transaction-form');
+  for (const name of ['type', 'description', 'amount', 'transaction_date', 'account_id', 'destination_account_id', 'category_id', 'payment_method', 'notes']) field(name);
+  form.elements = { namedItem: field };
+  form.reset = () => { for (const f of fields.values()) f.value = ''; };
+  form.querySelectorAll = () => [...fields.values()];
+  const month = get('transaction-month'), filter = get('transaction-filter');
+  const dialog = get('transaction-dialog'), add = get('transaction-add');
+  const save = get('transaction-save'), refresh = get('transaction-refresh');
+  const list = get('transaction-list');
+  const queries = [], persisted = [];
+  let writes = 0, failures = 0;
+  const originalFrom = supabase.from;
+  try {
+    globalThis.document = {
+      querySelector: () => ({ querySelector: selector => get(selector.slice(1)), setAttribute() {} }),
+      createElement: node, addEventListener() {}, dispatchEvent() {}
+    };
+    globalThis.Option = class { constructor(label, value) { this.label = label; this.value = value; } };
+    globalThis.FormData = class { constructor() { this.entries = [...fields].filter(([, f]) => !f.disabled).map(([k, f]) => [k, f.value]); } [Symbol.iterator]() { return this.entries[Symbol.iterator](); } };
+    supabase.from = table => {
+      let start, end, offset = 0, payload;
+      const q = {
+        select() { return q; }, order() { return q; }, single() { return q; },
+        gte(key, value) { start = value; return q; }, lt(key, value) { end = value; return q; },
+        range(value) { offset = value; return q; }, insert(value) { payload = value; return q; },
+        async abortSignal() {
+          if (payload) {
+            writes++; persisted.push({ ...payload, id: 'saved-on-server' });
+            return { data: null, error: new Error('response lost after commit') };
+          }
+          if (table === 'transactions') {
+            if (!offset) {
+              queries.push([start, end]);
+              if (failures) { failures--; return { data: null, error: new Error('reload offline') }; }
+            }
+            return { data: persisted.filter(r => r.transaction_date >= start && r.transaction_date < end).slice(offset, offset + 200), error: null };
+          }
+          return { data: (table === 'accounts' ? accounts : categories).slice(offset, offset + 200), error: null };
+        }
+      };
+      return q;
+    };
+    const router = { current: 'dashboard', navigate(route) { this.current = route; } };
+    const view = initTransactions(router);
+    month.value = '2020-02'; filter.value = 'income';
+    await month.emit('change');
+    assert.deepEqual(queries.at(-1), ['2020-02-01', '2020-03-01']);
+    await add.emit('click');
+    assert.equal(dialog.open, true);
+    for (const [key, value] of Object.entries(expense)) field(key).value = value;
+    await form.emit('submit');
+    assert.equal(writes, 1); assert.equal(persisted.length, 1);
+    assert.equal(month.value, '2020-01'); assert.equal(filter.value, 'all');
+    assert.equal(add.disabled, true); assert.equal(save.disabled, true);
+    failures = 2;
+    await get('transaction-cancel').emit('click');
+    // Closing starts an asynchronous reload; refresh joins the same request.
+    await refresh.emit('click');
+    assert.deepEqual(queries.at(-1), ['2020-01-01', '2020-02-01']);
+    assert.equal(add.disabled, true); assert.equal(save.disabled, true);
+    await form.emit('submit'); assert.equal(writes, 1);
+    await refresh.emit('click');
+    assert.equal(add.disabled, true); assert.equal(save.disabled, true);
+    await view.openNewExpense();
+    assert.equal(dialog.open, false, 'quick action must not reopen after uncertainty');
+    assert.equal(month.value, '2020-01'); assert.equal(filter.value, 'all');
+    assert.deepEqual(queries.at(-1), ['2020-01-01', '2020-02-01']);
+    assert.equal(add.disabled, false); assert.equal(save.disabled, false);
+    assert.equal(list.children.length, 1);
+    assert.equal(list.children[0].children[0].textContent, 'Teste');
+    assert.equal(writes, 1);
+  } finally {
+    supabase.from = originalFrom;
+    for (const key of ['document', 'Option', 'FormData']) {
+      if (globals[key]) Object.defineProperty(globalThis, key, globals[key]); else delete globalThis[key];
+    }
+  }
+});
+
 async function walk(dir) {
   const result = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
