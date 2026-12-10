@@ -23,6 +23,7 @@
       <nav class="main-nav" aria-label="Navegação principal">
         <a href="#dashboard" data-route="dashboard" aria-current="page">Visão geral</a>
         <a href="#accounts" data-route="accounts">Contas</a>
+        <a href="#transactions" data-route="transactions">Movimentações</a>
         <a href="#income" data-route="income">Rendimentos</a>
         <a href="#expenses" data-route="expenses">Despesas</a>
         <a href="#cards" data-route="cards">Cartões</a>
@@ -32,7 +33,7 @@
         <a href="#settings" data-route="settings">Configurações</a>
       </nav>
       <div class="sidebar-footer">
-        <span>Ambiente de demonstração</span>
+        <span>Dashboard pessoal</span>
       </div>
     </aside>
     <main id="main-content" class="main-content" tabindex="-1">
@@ -66,35 +67,36 @@
               <h2 id="overview-title">Resumo financeiro</h2>
               <label for="period">Período</label>
               <input id="period" name="period" type="month" disabled>
+              <button id="dashboard-refresh" type="button" class="button-secondary" disabled>Atualizar</button>
             </header>
-            <p class="demo-notice">Valores ilustrativos. Nenhuma conta ou dado real está conectado.</p>
+            <p id="dashboard-status" class="demo-notice" role="status">Dados ainda não consultados.</p>
             <div class="summary-grid">
               <article class="summary-card" data-metric="balance">
-                <h3>Saldo real</h3><p class="metric-value">R$ 3.500,00</p>
-                <p>Disponível nas contas</p>
+                <h3>Saldo real</h3><p class="metric-value">—</p>
+                <p>Saldo atual das contas ativas, independente do mês</p>
               </article>
               <article class="summary-card" data-metric="commitments">
-                <h3>Compromissos</h3><p class="metric-value">R$ 1.200,00</p>
-                <p>Valores ainda pendentes</p>
+                <h3>Compromissos</h3><p class="metric-value">Indisponível</p>
+                <p>Aguardando módulo de compromissos</p>
               </article>
               <article class="summary-card" data-metric="free-balance">
-                <h3>Saldo livre</h3><p class="metric-value">R$ 2.300,00</p>
-                <p>Após os compromissos do período</p>
+                <h3>Saldo livre</h3><p class="metric-value">Indisponível</p>
+                <p>Aguardando módulo de compromissos</p>
               </article>
               <article class="summary-card" data-metric="investments">
-                <h3>Patrimônio investido</h3><p class="metric-value">R$ 5.800,00</p>
-                <p>Posição dos investimentos</p>
+                <h3>Patrimônio investido</h3><p class="metric-value">Indisponível</p>
+                <p>Aguardando módulo de investimentos</p>
               </article>
             </div>
           </section>
           <div class="dashboard-grid">
             <section class="dashboard-panel" aria-labelledby="cashflow-title">
               <h2 id="cashflow-title">Rendimentos e despesas</h2>
-              <div id="cashflow-chart" class="chart-placeholder">Gráfico em preparação.</div>
+              <div id="cashflow-chart" class="chart-placeholder">Dados ainda não consultados.</div>
             </section>
             <section class="dashboard-panel" aria-labelledby="categories-title">
               <h2 id="categories-title">Despesas por categoria</h2>
-              <div id="categories-chart" class="chart-placeholder">Gráfico em preparação.</div>
+              <div id="categories-chart" class="chart-placeholder">Dados ainda não consultados.</div>
             </section>
             <section class="dashboard-panel" aria-labelledby="cards-title">
               <h2 id="cards-title">Cartões e faturas</h2>
@@ -116,10 +118,10 @@
             <button id="account-add" type="button">+ Nova conta</button>
           </div>
           <div class="account-overview">
-            <div class="account-stat"><p class="muted">Saldo inicial das contas ativas</p><strong id="account-total">—</strong></div>
+            <div class="account-stat"><p class="muted">Saldo atual das contas ativas</p><strong id="account-total">—</strong></div>
             <div class="account-stat"><p class="muted">Contas ativas</p><strong id="account-count">—</strong></div>
           </div>
-          <p class="demo-notice">Estes são os saldos iniciais cadastrados, não os saldos atuais. As movimentações serão integradas na próxima etapa.</p>
+          <p class="demo-notice">Saldos atuais calculados no banco. Contas inativas aparecem no filtro, mas não entram no total das ativas.</p>
           <div class="module-toolbar" style="margin-top:20px;margin-bottom:0">
             <div><label for="account-filter">Mostrar</label> <select id="account-filter"><option value="all">Todas</option><option value="active">Ativas</option><option value="inactive">Inativas</option></select></div>
             <button id="account-refresh" type="button" class="button-secondary">Atualizar</button>
@@ -136,6 +138,35 @@
               <p class="muted">Informe o saldo existente na data escolhida. Não inclua novamente movimentações anteriores a essa referência.</p>
               <p id="account-error" class="form-error" role="alert"></p>
               <div class="component-actions"><button id="account-cancel" type="button" class="button-secondary">Cancelar</button><button id="account-save" type="submit">Salvar conta</button></div>
+            </form>
+          </dialog>
+        </section>
+        <section id="transactions" class="module-view" aria-labelledby="transaction-heading">
+          <div class="module-toolbar">
+            <div><h2 id="transaction-heading">Movimentações realizadas</h2><p class="muted">Entradas, saídas e transferências entre contas.</p></div>
+            <button id="transaction-add" type="button" disabled>+ Nova movimentação</button>
+          </div>
+          <div class="module-toolbar">
+            <div><label for="transaction-month">Mês</label> <input id="transaction-month" type="month" required>
+              <label for="transaction-filter">Tipo</label> <select id="transaction-filter"><option value="all">Todos</option><option value="income">Receitas</option><option value="expense">Despesas</option><option value="transfer">Transferências</option></select></div>
+            <button id="transaction-refresh" type="button" class="button-secondary">Atualizar</button>
+          </div>
+          <p id="transaction-status" class="component-status" role="status" aria-live="polite"></p>
+          <div id="transaction-list" class="account-grid"></div>
+          <dialog id="transaction-dialog" class="component-dialog" aria-labelledby="transaction-dialog-title">
+            <h2 id="transaction-dialog-title">Nova movimentação</h2>
+            <form id="transaction-form" class="component-form">
+              <label for="transaction-type">Tipo</label><select id="transaction-type" name="type" required><option value="expense">Despesa</option><option value="income">Receita</option><option value="transfer">Transferência</option></select>
+              <label for="transaction-description">Descrição</label><input id="transaction-description" name="description" maxlength="200" required>
+              <label for="transaction-amount">Valor (R$)</label><input id="transaction-amount" name="amount" inputmode="decimal" required>
+              <label for="transaction-date">Data efetiva</label><input id="transaction-date" name="transaction_date" type="date" required>
+              <label for="transaction-account">Conta / origem</label><select id="transaction-account" name="account_id" required></select>
+              <div><label for="transaction-destination">Conta de destino</label><select id="transaction-destination" name="destination_account_id"></select></div>
+              <div><label for="transaction-category">Categoria</label><select id="transaction-category" name="category_id"></select></div>
+              <div><label for="transaction-payment">Forma de pagamento</label><select id="transaction-payment" name="payment_method"></select></div>
+              <label for="transaction-notes">Observações (opcional)</label><textarea id="transaction-notes" name="notes" maxlength="2000" rows="3"></textarea>
+              <p id="transaction-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button id="transaction-cancel" type="button" class="button-secondary">Cancelar</button><button id="transaction-save" type="submit">Salvar movimentação</button></div>
             </form>
           </dialog>
         </section>
@@ -178,7 +209,7 @@
           </dialog>
         </section>
       </div>
-      <footer class="app-footer"><p>Dashboard financeiro pessoal · Protótipo inicial</p></footer>
+      <footer class="app-footer"><p>Dashboard financeiro pessoal · Em desenvolvimento</p></footer>
     </main>
   </div>
   <div id="notification-region" role="status" aria-live="polite"></div>
@@ -192,6 +223,6 @@
     }
   }, 15000);
   </script>
-  <script type="module" src="./JS/app.js?v=6"></script>
+  <script type="module" src="./JS/app.js?v=7"></script>
 </body>
 </html>
