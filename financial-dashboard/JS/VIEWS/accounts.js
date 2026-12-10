@@ -1,6 +1,6 @@
-import { accountTypes, today, listAccounts, createAccount, updateAccount, setAccountActive, deleteAccount } from '../SERVICES/accounts.service.js?v=2';
+import { accountTypes, today, listAccountBalances, createAccount, updateAccount, setAccountActive, deleteAccount } from '../SERVICES/accounts.service.js?v=3';
 
-const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+import { cents, formatCents, sumCents } from '../CORE/money.js?v=1';
 const dateLabel = value => value.split('-').reverse().join('/');
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -50,8 +50,8 @@ export function initAccounts(router) {
   function render() {
     list.replaceChildren();
     const active = records.filter(a => a.is_active);
-    // Soma em centavos; não confundir saldo inicial com saldo atual.
-    total.textContent = loaded ? money.format(active.reduce((sum, a) => sum + Math.round(Number(a.initial_balance) * 100), 0) / 100) : '—';
+    // Total das contas ativas, calculado pela view no banco.
+    total.textContent = loaded ? formatCents(sumCents(active, 'current_balance')) : '—';
     count.textContent = loaded ? String(active.length) : '—';
     if (!loaded) return;
     const visible = records.filter(a => filter.value === 'all' || a.is_active === (filter.value === 'active'));
@@ -74,8 +74,9 @@ export function initAccounts(router) {
         remove.setAttribute('aria-label', 'Excluir permanentemente ' + account.name);
         actions.append(remove);
       card.append(heading, el('p', accountTypes[account.type] || 'Outra', 'muted'),
-        el('p', 'Saldo inicial', 'field-caption'),
-        el('p', money.format(Number(account.initial_balance)), 'account-amount'),
+        el('p', 'Saldo atual', 'field-caption'),
+        el('p', formatCents(cents(account.current_balance)), 'account-amount'),
+        el('p', 'Saldo inicial: ' + formatCents(cents(account.initial_balance)), 'muted'),
         el('p', 'Referência: ' + dateLabel(account.balance_start_date), 'muted'), actions);
       list.append(card);
     }
@@ -84,7 +85,7 @@ export function initAccounts(router) {
     if (busy) return;
     setBusy(true); notify('Carregando contas…');
     try {
-      records = await listAccounts(); loaded = true;
+      records = await listAccountBalances(); loaded = true;
       render(); notify(message || 'Contas atualizadas.');
     } catch {
       loaded = false; records = []; render();

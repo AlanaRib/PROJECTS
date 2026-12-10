@@ -18,8 +18,21 @@ export function validateAccount(values) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date || date > today()) throw new Error('Informe uma data de referência válida, não futura.');
   return { name, type, initial_balance: amount, balance_start_date: date };
 }
+async function listAccountRows(table, columns) {
+  const rows = [];
+  for (let offset = 0; ;) {
+    const page = await execute(supabase.from(table).select(columns).order('is_active', { ascending: false }).order('name').order('id').range(offset, offset + 199));
+    if (!Array.isArray(page)) throw new Error('Resposta de consulta inválida.');
+    if (!page.length) return rows;
+    rows.push(...page);
+    offset += page.length;
+  }
+}
 export function listAccounts() {
-  return execute(supabase.from('accounts').select(fields).order('is_active', { ascending: false }).order('name'));
+  return listAccountRows('accounts', fields);
+}
+export function listAccountBalances() {
+  return listAccountRows('account_balances', fields + ',current_balance');
 }
 export function createAccount(values) {
   return execute(supabase.from('accounts').insert(validateAccount(values)).select(fields).single());

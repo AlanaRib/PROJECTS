@@ -1,4 +1,4 @@
-// Inicialização protegida por sessão e autorização. Dados financeiros ainda são ilustrativos.
+// Inicialização protegida por sessão e autorização. Indicadores realizados consultados no banco.
 import { initRouter } from './router.js';
 function withTimeout(promise, ms = 12000) {
   let timer;
@@ -7,41 +7,6 @@ function withTimeout(promise, ms = 12000) {
   })]).finally(() => clearTimeout(timer));
 }
 
-
-function localMonth(date = new Date()) {
-  return String(date.getFullYear()) + '-' + String(date.getMonth() + 1).padStart(2, '0');
-}
-
-function initPeriod() {
-  const input = document.querySelector('#period');
-  if (!input) return;
-  input.value = localMonth();
-  // Os indicadores atuais são fixos: não simular uma filtragem inexistente.
-  input.disabled = true;
-  input.title = 'Filtro disponível quando os dados financeiros forem conectados.';
-}
-
-function initQuickExpense(router) {
-  const button = document.querySelector('#quick-expense');
-  const region = document.querySelector('#notification-region');
-  const expenses = document.querySelector('#expenses');
-  if (!button || !region || !expenses) return;
-
-  // A ação rápida encaminha ao módulo, sem aceitar dados pessoais no protótipo público.
-  const notice = document.createElement('p');
-  notice.hidden = true;
-  notice.className = 'demo-notice';
-  notice.textContent = 'O cadastro de despesas será disponibilizado após a configuração do banco e da autenticação. Nenhum lançamento foi registrado.';
-  expenses.append(notice);
-
-  button.disabled = false;
-  button.addEventListener('click', () => {
-    notice.hidden = false;
-    region.textContent = '';
-    router.navigate('expenses');
-    // A mensagem está na própria tela; não duplicar a notificação visual.
-  });
-}
 
 async function initApp() {
   const shell = document.querySelector('.app-shell');
@@ -54,10 +19,8 @@ async function initApp() {
     }
     auth.watchSignOut(auth.goToLogin);
     const router = initRouter();
-    initPeriod();
-    initQuickExpense(router);
     try {
-      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=2"));
+      const { initAccounts } = await withTimeout(import("./VIEWS/accounts.js?v=3"));
       initAccounts(router);
     } catch {
       document.querySelector("#accounts-status").textContent = "Não foi possível carregar o módulo de contas. Recarregue a página.";
@@ -71,6 +34,23 @@ async function initApp() {
       document.querySelector("#categories-status").textContent = "Não foi possível carregar as categorias. Recarregue a página.";
       document.querySelector("#category-add").disabled = true;
       document.querySelector("#category-refresh").disabled = true;
+    }
+    try {
+      const { initTransactions } = await withTimeout(import('./VIEWS/transactions.js?v=1'));
+      const transactions = initTransactions(router);
+      const quick = document.querySelector('#quick-expense');
+      quick.disabled = false;
+      quick.addEventListener('click', () => transactions.openNewExpense());
+    } catch {
+      document.querySelector('#transaction-status').textContent = 'Não foi possível carregar as movimentações. Recarregue a página.';
+      document.querySelector('#transaction-refresh').disabled = true;
+    }
+    try {
+      const { initDashboard } = await withTimeout(import('./VIEWS/dashboard.js?v=1'));
+      initDashboard(router);
+      document.querySelector('#dashboard-refresh').disabled = false;
+    } catch {
+      document.querySelector('#dashboard-status').textContent = 'Não foi possível carregar os indicadores.';
     }
     const logout = document.querySelector('#logout');
     const doLogout = async () => {
