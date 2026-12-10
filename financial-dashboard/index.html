@@ -186,12 +186,12 @@
   <script>
   setTimeout(function () {
     var status = document.getElementById('auth-status');
-    if (!status.hidden) {
+    if (!status.hidden && status.textContent === 'Verificando sessão…') {
       status.textContent = 'A verificação está demorando. Você pode abrir a tela de login.';
       document.getElementById('auth-fallback').hidden = false;
     }
   }, 15000);
   </script>
-  <script type="module" src="./JS/app.js?v=5"></script>
+  <script type="module" src="./JS/app.js?v=6"></script>
 </body>
 </html>

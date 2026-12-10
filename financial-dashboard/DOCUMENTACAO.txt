@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Requisitos, arquitetura e estado da implementação | v0.3 | 10/12/2026
+Requisitos, arquitetura e estado da implementação | v0.4 | 10/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -174,7 +174,7 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 - JS/app.js: inicialização, sessão e módulos; router.js: navegação;
   login.js: formulário de autenticação.
 - JS/CORE/supabase.js: cliente compartilhado (somente chave pública);
-  auth.js: sessão, login e logout; database.js: execução de consultas e timeout.
+  auth.js: sessão, login, autorização e logout; database.js: consultas e timeout.
 - JS/SERVICES/accounts.service.js e categories.service.js: validação e CRUD.
 - JS/VIEWS/accounts.js e categories.js: formulários, listagem, filtros e ações.
 - DATABASE/: migrações SQL versionadas; ASSETS/{mascot,icons,decorations}/:
@@ -251,9 +251,10 @@ IMPLEMENTADO
 - Migrações de segurança, fundação, exclusão e movimentações.
 
 PARCIAL
-- Segurança: interface verifica sessão, mas não verifica explicitamente a
-  lista de autorizados antes de mostrar a aplicação; RLS existe nos scripts.
-  Cadastro público e políticas no ambiente ativo requerem conferência.
+- Segurança: interface verifica sessão e autorização via is_financial_owner()
+  antes de liberar o dashboard. Uma falha de logout não substitui o erro
+  ACCESS_DENIED; o acesso permanece bloqueado. RLS protege os dados no servidor.
+  Cadastro público, políticas e testes no ambiente ativo requerem conferência.
 - Movimentações: tabela, validações e cálculo de saldo disponíveis no SQL;
   faltam serviços, interface e integração da view.
 - Dashboard: valores ilustrativos, filtro de mês desabilitado e gráficos
@@ -281,6 +282,9 @@ VALIDAÇÃO
   permanente, cards compactos e SQL de movimentações/account_balances.
   Último commit funcional antes desta revisão: d184116.
 10/12: revisão documental para separar escopo, código e validações.
+10/12: verificação explícita de autorização no login e na recuperação de
+  sessão; preservação de ACCESS_DENIED mesmo se o logout falhar.
+  Testes no ambiente ativo pendentes.
 
 19. PLANO DE REGULARIZAÇÃO E CONTINUIDADE
 1) Documentação, README e organização das informações.
@@ -294,8 +298,11 @@ Depois, retomar os módulos planejados conforme as prioridades da usuária.
 
 20. PROCEDIMENTO DE ENCERRAMENTO
 A cada implementação: revisar código, executar testes possíveis, registrar
-testes que dependem do ambiente/usuária, atualizar documentação e histórico,
-realizar commit e conferir os arquivos efetivamente publicados no GitHub.
+testes que dependem do ambiente/usuária e preparar a atualização da documentação
+e do histórico. Antes de qualquer escrita no GitHub, apresentar repositório,
+branch, arquivos afetados e diff completo proposto. Aguardar aprovação explícita
+da usuária; não realizar commit, push, merge ou outra escrita sem autorização.
+Após a aprovação e a escrita autorizada, conferir os arquivos publicados.
 Não marcar como testado o que foi apenas inspecionado. Preservar requisitos
 aprovados, não incluir dados privados e não modificar branches ou fazer merge
 como parte de uma simples atualização documental.

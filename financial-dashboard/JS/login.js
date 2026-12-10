@@ -33,19 +33,23 @@ form.addEventListener('submit', async event => {
     auth.goToDashboard();
   } catch (error) {
     password.value = '';
-    message(error.status === 400 || error.status === 401
-      ? 'E-mail ou senha incorretos, ou conta não confirmada.'
-      : 'Não foi possível entrar. Verifique a conexão e tente novamente.', true);
+    message(error.code === 'ACCESS_DENIED'
+      ? 'Esta conta não possui acesso ao dashboard.'
+      : error.status === 400 || error.status === 401
+        ? 'E-mail ou senha incorretos, ou conta não confirmada.'
+        : 'Não foi possível entrar. Verifique a conexão e tente novamente.', true);
     submit.disabled = false;
   }
 });
 try {
-  auth = await withTimeout(import('./CORE/auth.js?v=2'));
+  auth = await withTimeout(import('./CORE/auth.js?v=3'));
   try {
     if (await withTimeout(auth.getUser())) auth.goToDashboard();
     else { message(''); submit.disabled = false; }
-  } catch {
-    message('Não foi possível verificar a sessão. Você pode tentar entrar novamente.', true);
+  } catch (error) {
+    message(error.code === 'ACCESS_DENIED'
+      ? 'Esta conta não possui acesso ao dashboard.'
+      : 'Não foi possível verificar a sessão. Você pode tentar entrar novamente.', true);
     submit.disabled = false;
   }
 } catch {

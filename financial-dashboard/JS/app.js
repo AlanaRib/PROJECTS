@@ -1,4 +1,4 @@
-// Inicialização protegida por sessão. Dados financeiros ainda são ilustrativos.
+// Inicialização protegida por sessão e autorização. Dados financeiros ainda são ilustrativos.
 import { initRouter } from './router.js';
 function withTimeout(promise, ms = 12000) {
   let timer;
@@ -47,12 +47,12 @@ async function initApp() {
   const shell = document.querySelector('.app-shell');
   const status = document.querySelector('#auth-status');
   try {
-    const auth = await withTimeout(import('./CORE/auth.js?v=2'));
-    auth.watchSignOut(auth.goToLogin);
+    const auth = await withTimeout(import('./CORE/auth.js?v=3'));
     if (!await withTimeout(auth.getUser())) {
       auth.goToLogin();
       return;
     }
+    auth.watchSignOut(auth.goToLogin);
     const router = initRouter();
     initPeriod();
     initQuickExpense(router);
@@ -85,8 +85,11 @@ async function initApp() {
     status.hidden = true;
     document.querySelector("#auth-fallback").hidden = true;
     shell.hidden = false;
-  } catch {
-    status.textContent = 'Não foi possível verificar sua sessão. Confira sua conexão ou abra a tela de login.';
+  } catch (error) {
+    shell.hidden = true;
+    status.textContent = error.code === 'ACCESS_DENIED'
+      ? 'Esta conta não possui acesso ao dashboard.'
+      : 'Não foi possível verificar sua sessão. Confira sua conexão ou abra a tela de login.';
     document.querySelector('#auth-fallback').hidden = false;
   }
 }
