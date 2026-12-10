@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Requisitos, arquitetura e estado da implementação | v0.8 | 10/12/2026
+Requisitos, arquitetura e estado da implementação | v0.9 | 10/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -389,6 +389,10 @@ como parte de uma simples atualização documental.
   categorias (240 x 104 px quando houver espaço); telas estreitas adaptam
   largura, filtros e campos. Nome truncado continua disponível como texto e
   também por tooltip. Não há nova arte do mascote nesta etapa.
+- Refinamento posterior (a5c5950): token global --radius de 6 para 14 px;
+  cards, controles e diálogos que usam o token ficam mais arredondados.
+  index.html e login.html referenciam theme.css?v=2 para atualizar o cache.
+  Paleta, tipografia, dimensões e layout mantidos; revisão visual pendente.
 - Roteador controla visibilidade por hidden e seleção por aria-current;
   removidas regras provisórias de :target que conflitavam com a navegação.
 - DOM compartilhado usa textContent, sem interpretar descrições como HTML.
@@ -421,17 +425,27 @@ como parte de uma simples atualização documental.
   validações de contas/categorias/movimentações, vínculos inativos, período,
   agregação sem transferências, paginação, falhas de leitura, sintaxe JS,
   referências de módulos e HTML (IDs, labels, recursos e rotas).
-- Execução local desta preparação: 14/14 grupos de testes aprovados em Node.js
-  22.16.0; não substitui teste de navegador nem SQL/RLS real.
-- Workflow GitHub Actions proposto para repetir a suíte em pushes e PRs
-  pertinentes. Somente leitura, sem secrets ou deploy. Execução remota e
-  eventual exigência de checks no merge ainda não verificadas; não alterar
-  configurações ou habilitar cobrança sem autorização.
+- Execução local original da Parte 6: 14/14 grupos de testes aprovados em
+  Node.js 22.16.0. A revisão a5c5950 acrescenta teste da interface real com
+  DOM e Supabase simulados: gravação efetiva com resposta perdida, retorno
+  ao mês lançado e Todos, duas falhas de recarga, bloqueio de novas escritas,
+  recuperação da lista sem reabrir automaticamente o formulário e uma única
+  gravação simulada. Não altera a lógica de negócio da Parte 4.
+  Validação local da revisão a5c5950, conforme relato da usuária: 15/15
+  testes aprovados com Node.js 24. Em uma cópia de teste, a remoção da
+  correção da Parte 4 fez o novo teste falhar, confirmando sua capacidade
+  de detectar essa regressão. A versão original tinha 14/14 testes.
+- Workflow GitHub Actions ativo em pushes e PRs pertinentes. Somente leitura,
+  sem secrets ou deploy. Execução 48632751941 (a5c5950) concluída com sucesso
+  em 10/12/2026; job regression e etapa Offline regression checks aprovados.
+  A exigência de checks no merge não foi verificada; não alterar configurações
+  ou habilitar cobrança sem autorização.
 - TESTS/VALIDACAO.md contém checklist de ambiente isolado, cenário de saldos,
   registro de execução e procedimento de manutenção/reversão. Atualizar a
   documentação e os testes junto com cada alteração futura.
-- Partes 1 a 5 integradas à main no início desta preparação (833578b).
-  Parte 6 proposta sobre 53ad040, com publicação sujeita à aprovação.
+- Partes 1 a 5 integradas à main (833578b). Parte 6 publicada em 9caacde;
+  regressão adicional e arredondamento publicados em a5c5950, ambos na
+  financial-dashboard e ainda não integrados à main em 10/12/2026.
   Regularização de código não equivale a validação de produção: migração 04,
   verificações SQL, Auth/RLS, CRUD e navegador com Supabase real pendentes.
 - Permanecem pendentes política de correção/auditoria de histórico,

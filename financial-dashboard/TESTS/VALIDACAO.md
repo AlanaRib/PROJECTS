@@ -13,13 +13,18 @@ Na pasta `financial-dashboard`, execute:
 node --test TESTS/regression.test.mjs
 ```
 
-O teste cria uma cópia temporária dos módulos JavaScript e substitui apenas o
+O teste cria uma cópia temporária dos módulos JavaScript e substitui o
 cliente externo do Supabase por um objeto simulado. Não solicita tokens, não
 consulta a rede e não grava dados no banco. O teste estrutural lê o código
 original e verifica sintaxe JS, referências locais, versões de importação,
-IDs, labels e rotas HTML. Não é um validador HTML completo ou um teste de UI.
+IDs, labels e rotas HTML. O teste de movimentações usa a interface real com
+DOM simulado, sem navegador: registra uma despesa de janeiro com a lista em
+fevereiro, perde a resposta após gravar, verifica janeiro e Todos, mantém o
+bloqueio durante duas falhas de recarga e libera após uma recarga bem-sucedida.
+Confere a presença do registro, uma única escrita simulada e que a ação rápida
+não reabre o formulário automaticamente. Não substitui um teste de navegador.
 
-O workflow `.github/workflows/financial-dashboard-checks.yml` propõe executar
+O workflow `.github/workflows/financial-dashboard-checks.yml` executa
 os mesmos testes quando alterações do dashboard forem enviadas às branches
 `main` ou `financial-dashboard` ou a um pull request. Não usa secrets, não
 faz deploy e tem permissões de leitura. Depende de GitHub Actions habilitado e
@@ -27,6 +32,17 @@ dos limites do plano; não habilitar faturamento para fazê-lo funcionar.
 Após aprovação e publicação, conferir o resultado na aba Actions. O workflow
 não torna automaticamente a verificação obrigatória para merges: isso depende
 de configuração separada do repositório, que não faz parte deste patch.
+
+Validação local relatada pela usuária em 10/12/2026: 15/15 testes aprovados
+com Node.js 24 na revisão a5c5950 (14/14 na versão anterior, Node.js 22.16.0).
+Em uma cópia de teste, remover a correção da Parte 4 fez o novo teste falhar,
+confirmando que detecta a regressão. A alteração experimental não integra
+o código publicado.
+
+Evidência de 10/12/2026: [execução 48632751941](https://github.com/AlanaRib/PROJECTS/actions/runs/48632751941),
+commit `a5c5950`, branch `financial-dashboard`, job `regression` e etapa
+`Offline regression checks` concluídos com sucesso. Não comprova RLS, SQL,
+carregamento normal no navegador nem validação visual.
 
 ## 2. Checklist de ambiente (todos pendentes até execução registrada)
 
@@ -59,6 +75,7 @@ confirme que a restauração é possível em ambiente separado.
 | Ação rápida após gravação incerta | Lista disponível para conferência; sem abrir formulário automaticamente |
 | Login/logout e falhas de rede | Mensagens corretas, sem liberar interface por falha de autorização |
 | Navegação, teclado e telas de 320, 390, 768 e 1280 px | Rotas, foco, filtros e diálogos utilizáveis; sem rolagem horizontal da página |
+| Arredondamento visual | Token de 14 px nos componentes que o utilizam; cards compactos preservados, sem cortes ou problemas de foco |
 | Carregamento normal do navegador | Módulos ES, fonte Nunito, CSS e CDN disponíveis; sem erros de console |
 
 Testar o fluxo de falha de rede no navegador com dados descartáveis. O bloqueio
