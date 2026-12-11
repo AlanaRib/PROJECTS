@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Dashboard pessoal de organização e planejamento financeiro.">
   <title>Dashboard financeiro</title>
-  <link rel="stylesheet" href="./CSS/theme.css">
-  <link rel="stylesheet" href="./CSS/base.css">
+  <link rel="stylesheet" href="./CSS/theme.css?v=3">
+  <link rel="stylesheet" href="./CSS/base.css?v=2">
   <link rel="stylesheet" href="./CSS/layout.css?v=2">
-  <link rel="stylesheet" href="./CSS/components.css?v=5">
+  <link rel="stylesheet" href="./CSS/components.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
@@ -172,7 +172,42 @@
             </form>
           </dialog>
         </section>
-        <section id="income" class="module-view"><h2>Rendimentos</h2><p>Módulo de rendimentos recorrentes em preparação. Receitas efetivas já podem ser registradas em Movimentações.</p></section>
+        <section id="income" class="module-view" aria-labelledby="income-heading">
+          <div class="module-toolbar"><div><h2 id="income-heading">Rendimentos</h2><p class="muted">Planeje suas entradas sem alterar o saldo até receber.</p></div><button type="button" id="income-add" disabled>Novo rendimento</button></div>
+          <div class="module-toolbar filter-toolbar"><div class="filter-fields"><div class="filter-field"><label for="income-month">Mês previsto</label><input type="month" id="income-month" min="1900-01" max="9999-12" required></div></div><div class="component-actions"><button type="button" id="income-refresh" class="button-secondary">Atualizar</button><button type="button" id="income-generate" disabled>Gerar previsões</button></div></div>
+          <p class="muted">Gere as previsões do mês escolhido. Previsões já geradas preservam os valores e datas originais, mesmo após editar ou desativar a origem.</p>
+          <p id="income-status" class="component-status" role="status" aria-live="polite"></p>
+          <div class="account-overview income-overview">
+            <div class="account-stat"><span class="muted">Previsto</span><strong id="income-planned">—</strong></div>
+            <div class="account-stat"><span class="muted">Recebido</span><strong id="income-received">—</strong></div>
+            <div class="account-stat"><span class="muted">Pendente</span><strong id="income-pending">—</strong></div>
+          </div>
+          <h3>Previsões do mês</h3><div class="account-grid" id="income-occurrences"></div>
+          <section class="category-section" aria-labelledby="income-sources-heading"><h3 id="income-sources-heading">Origens de renda</h3><div class="account-grid" id="income-sources"></div></section>
+          <dialog id="income-source-dialog" class="component-dialog" aria-labelledby="income-source-title">
+            <h2 id="income-source-title">Novo rendimento</h2><form id="income-source-form" class="component-form">
+              <label for="income-name">Nome</label><input id="income-name" name="name" maxlength="120" required>
+              <label for="income-category">Categoria de receita</label><select id="income-category" name="category_id" required></select>
+              <label for="income-amount">Valor previsto (R$)</label><input id="income-amount" name="amount" inputmode="decimal" required>
+              <label for="income-first-date">Primeiro recebimento previsto</label><input id="income-first-date" name="first_date" type="date" min="1900-01-01" max="9999-12-31" required>
+              <label for="income-frequency">Frequência</label><select id="income-frequency" name="frequency" required></select>
+              <p id="income-source-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button type="button" id="income-source-cancel" class="button-secondary">Cancelar</button><button type="submit">Salvar rendimento</button></div>
+            </form>
+          </dialog>
+          <dialog id="income-receipt-dialog" class="component-dialog" aria-labelledby="income-receipt-title">
+            <h2 id="income-receipt-title">Confirmar recebimento</h2><form id="income-receipt-form" class="component-form">
+              <label for="income-receipt-account">Conta de entrada</label><select id="income-receipt-account" name="account_id" required></select>
+              <p id="income-receipt-original-category" class="muted"></p>
+              <label for="income-receipt-category">Categoria da receita efetiva</label><select id="income-receipt-category" name="category_id" aria-describedby="income-receipt-original-category" required></select>
+              <label for="income-receipt-date">Data efetiva</label><input id="income-receipt-date" name="date" type="date" required>
+              <label for="income-receipt-amount">Valor recebido (R$)</label><input id="income-receipt-amount" name="amount" inputmode="decimal" required>
+              <label for="income-receipt-payment">Forma de pagamento</label><select id="income-receipt-payment" name="payment_method" required></select>
+              <p id="income-receipt-error" class="form-error" role="alert"></p>
+              <div class="component-actions"><button type="button" id="income-receipt-cancel" class="button-secondary">Cancelar</button><button type="submit">Confirmar recebimento</button></div>
+            </form>
+          </dialog>
+        </section>
         <section id="expenses" class="module-view"><h2>Despesas</h2><p>Custos fixos, assinaturas e gastos variáveis — módulo em preparação. Despesas efetivas já podem ser registradas em Movimentações.</p></section>
         <section id="cards" class="module-view"><h2>Cartões</h2><p>Módulo em preparação.</p></section>
         <section id="goals" class="module-view"><h2>Metas</h2><p>Módulo em preparação.</p></section>
@@ -225,6 +260,6 @@
     }
   }, 15000);
   </script>
-  <script type="module" src="./JS/app.js?v=8"></script>
+  <script type="module" src="./JS/app.js?v=9"></script>
 </body>
 </html>

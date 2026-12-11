@@ -24,7 +24,7 @@
 .account-amount { font-size:1.4rem; font-weight:900; color:var(--forest); font-variant-numeric:tabular-nums; }
 .account-card .component-actions { margin-top:16px; gap:8px; }
 .account-card button { font-size:.85rem; padding:7px 12px; }
-.empty-state { grid-column:1/-1; border:1px dashed var(--line); padding:30px; text-align:center; color:var(--muted); background:var(--cream); }
+.empty-state { grid-column:1/-1; border:1px dashed var(--line); border-radius:var(--radius); padding:30px; text-align:center; color:var(--muted); background:var(--cream); }
 .component-status { min-height:1.6em; color:var(--muted); font-size:.86rem; margin-top:12px; }
 .component-status[data-error="true"],.form-error { color:var(--negative); }
 .component-dialog { width:min(480px,calc(100% - 28px)); max-height:calc(100% - 28px); overflow:auto; padding:24px; background:var(--paper); color:var(--ink); border:2px solid var(--line); border-radius:var(--radius); box-shadow:var(--pixel-shadow); }
@@ -36,6 +36,9 @@
 .component-form .component-actions { justify-content:flex-end; margin-top:10px; }
 .form-error { font-size:.85rem; }
 @media(max-width:580px) { .account-overview { grid-template-columns:1fr; } .component-dialog { padding:18px; } }
+
+.income-overview { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:580px) { .income-overview { grid-template-columns:1fr; } }
 
 /* Categorias: agrupamento e seleção acessível de cores. */
 .category-section { margin-top:24px; }
@@ -49,7 +52,7 @@
 .category-card .component-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:8px; }
 .category-card button { min-height:32px; min-width:0; padding:4px 3px; font-size:.75rem; overflow-wrap:anywhere; }
 .category-palette { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
-.category-swatch { min-height:36px; width:100%; padding:0; border:2px solid var(--line); border-radius:3px; box-shadow:none; }
+.category-swatch { min-height:36px; width:100%; padding:0; border:2px solid var(--line); border-radius:12px; box-shadow:none; }
 .category-swatch[aria-pressed="true"] { outline:2px solid var(--forest); outline-offset:2px; }
 .category-color-row { display:flex; align-items:center; gap:12px; }
 .component-form .category-color-row input[type="color"] { width:64px; padding:3px; flex:none; }
