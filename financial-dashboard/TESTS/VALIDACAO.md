@@ -44,6 +44,10 @@ commit `a5c5950`, branch `financial-dashboard`, job `regression` e etapa
 `Offline regression checks` concluídos com sucesso. Não comprova RLS, SQL,
 carregamento normal no navegador nem validação visual.
 
+Evidência de 11/12/2026: [execução 48777785460](https://github.com/AlanaRib/PROJECTS/actions/runs/48777785460),
+commit `dff827a`, branch `main`, após o merge do PR #5, concluída com
+sucesso. O resultado não comprova a aplicação das migrações nem RLS real.
+
 ## 2. Checklist de ambiente (todos pendentes até execução registrada)
 
 Use contas e dados sintéticos em um ambiente descartável. Não copie registros,
@@ -56,6 +60,7 @@ confirme que a restauração é possível em ambiente separado.
 | --- | --- |
 | Conferir migrações 01, 02, 02a, 03 e 04 já aplicadas | Aplicar somente as faltantes, em ordem; não repetir migrações por tentativa |
 | Executar DATABASE/TESTS/04_integrity_checks.sql como administrador | Nenhuma exceção; verificação estrutural e de saldos concluída |
+| Conferir migração 05_income.sql | Aplicar somente se faltante, após verificar 04, em ambiente isolado; validar tabelas, permissões e RPCs |
 | Cadastro público no Auth | Desabilitado |
 | Abrir index sem sessão | Interface financeira oculta; encaminhamento para login |
 | Login de usuário autorizado | Interface disponível e dados apenas do próprio usuário |
@@ -80,7 +85,7 @@ confirme que a restauração é possível em ambiente separado.
 | Ação rápida após gravação incerta | Lista disponível para conferência; sem abrir formulário automaticamente |
 | Login/logout e falhas de rede | Mensagens corretas, sem liberar interface por falha de autorização |
 | Navegação, teclado e telas de 320, 390, 768 e 1280 px | Rotas, foco, filtros e diálogos utilizáveis; sem rolagem horizontal da página |
-| Arredondamento visual | Token de 14 px nos componentes que o utilizam; cards compactos preservados, sem cortes ou problemas de foco |
+| Arredondamento visual | Estado integrado: token de 24 px; botões, inputs exceto os de cor e selects têm regra de 999 px em base.css; paleta de categorias com 12 px. Conferir cards compactos, foco e ausência de cortes. Uniformização visual definitiva pendente |
 | Carregamento normal do navegador | Módulos ES, fonte Nunito, CSS e CDN disponíveis; sem erros de console |
 
 Testar o fluxo de falha de rede no navegador com dados descartáveis. O bloqueio
