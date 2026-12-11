@@ -1,5 +1,5 @@
 DASHBOARD FINANCEIRO PESSOAL
-Requisitos, arquitetura e estado da implementação | v0.9 | 10/12/2026
+Requisitos, arquitetura e estado da implementação | v0.10 | 11/12/2026
 
 1. OBJETIVO
 Aplicação web de uso individual para acompanhar despesas, renda, crédito,
@@ -189,7 +189,7 @@ Sem custo adicional, sem infraestrutura profissional e sem integração paga.
 - DATABASE/: migrações SQL versionadas; ASSETS/{mascot,icons,decorations}/:
   pastas reservadas, ainda sem arte final.
 - TESTS/: regressão offline em Node.js e roteiro de validação/manutenção.
-  Workflow de verificações proposto em .github/workflows/financial-dashboard-checks.yml.
+  Workflow de verificações ativo em .github/workflows/financial-dashboard-checks.yml.
 - JS/SERVICES/transactions.service.js: CRUD e validação de movimentações.
 - JS/VIEWS/transactions.js e dashboard.js: movimentações e indicadores realizados.
 - JS/CORE/money.js: conversão, soma e formatação de centavos.
@@ -252,7 +252,7 @@ Testes pendentes de ambiente: usuário autorizado, usuário não autorizado,
 sessão encerrada, acesso anônimo, CRUD/RLS, bloqueio de exclusão com vínculos,
 validações de movimentações e saldos. Nunca publicar dados de teste reais.
 
-17. ESTADO DA IMPLEMENTAÇÃO EM 10/12/2026
+17. ESTADO DA IMPLEMENTAÇÃO EM 11/12/2026
 Legenda: IMPLEMENTADO = código presente, não equivale a teste integral;
 PARCIAL = parte da funcionalidade presente; PLANEJADO = não implementado.
 
@@ -282,7 +282,7 @@ PARCIAL
   sprites, animações e decorações finais ainda pendentes.
 
 - Rendimentos: origens, previsões mensais e confirmação vinculada à receita;
-  código proposto nesta revisão, dependente de migração 05 e validação real.
+  código integrado à main; migração 05 e validação real ainda pendentes.
 
 PLANEJADO
 - Despesas fixas/variáveis, assinaturas e automação Gmail,
@@ -313,6 +313,8 @@ VALIDAÇÃO
   testes no Supabase ativo pendentes.
 10/12: revisão visual e estrutural, sem alteração da identidade aprovada.
   Navegação, componentes, consultas paginadas e mensagens padronizadas.
+11/12: merge da Parte 6 e Rendimentos na main (PR #5, dff827a).
+  GitHub Actions pós-merge concluído com sucesso (execução 48777785460).
 
 19. PLANO DE REGULARIZAÇÃO E CONTINUIDADE
 1) Documentação, README e organização das informações.
@@ -403,8 +405,11 @@ como parte de uma simples atualização documental.
   também por tooltip. Não há nova arte do mascote nesta etapa.
 - Refinamento posterior (a5c5950): token global --radius de 6 para 14 px;
   cards, controles e diálogos que usam o token ficam mais arredondados.
-  index.html e login.html referenciam theme.css?v=2 para atualizar o cache.
-  Paleta, tipografia, dimensões e layout mantidos; revisão visual pendente.
+  Estado integrado em 11/12: --radius de 24 px; theme.css?v=3 em ambas
+  as páginas e components.css?v=7 no index. O commit d8cf7d4 reverteu
+  a tentativa de aplicar 999 px globalmente. Em base.css, botões, inputs
+  exceto os de cor e selects ainda têm raio de 999 px; a paleta de categorias
+  mantém raio de 12 px. Ajuste visual definitivo e revisão pendentes.
 - Roteador controla visibilidade por hidden e seleção por aria-current;
   removidas regras provisórias de :target que conflitavam com a navegação.
 - DOM compartilhado usa textContent, sem interpretar descrições como HTML.
@@ -450,21 +455,24 @@ como parte de uma simples atualização documental.
 - Workflow GitHub Actions ativo em pushes e PRs pertinentes. Somente leitura,
   sem secrets ou deploy. Execução 48632751941 (a5c5950) concluída com sucesso
   em 10/12/2026; job regression e etapa Offline regression checks aprovados.
+  Execução pós-merge 48777785460 (dff827a, main) concluída com sucesso
+  em 11/12/2026; evidência de testes offline, não de validação real.
   A exigência de checks no merge não foi verificada; não alterar configurações
   ou habilitar cobrança sem autorização.
 - TESTS/VALIDACAO.md contém checklist de ambiente isolado, cenário de saldos,
   registro de execução e procedimento de manutenção/reversão. Atualizar a
   documentação e os testes junto com cada alteração futura.
-- Partes 1 a 5 integradas à main (833578b). Parte 6 publicada em 9caacde;
-  regressão adicional e arredondamento publicados em a5c5950, ambos na
-  financial-dashboard e ainda não integrados à main em 10/12/2026.
-  Regularização de código não equivale a validação de produção: migração 04,
+- Partes 1 a 5 integradas à main (833578b); Parte 6 (9caacde), regressão
+  adicional (a5c5950) e Rendimentos integrados pelo PR #5 (dff827a).
+  Em 11/12, financial-dashboard estava 6 commits atrás da main e nenhum
+  à frente; sincronizar antes da próxima implementação.
+  Regularização de código não equivale a validação de produção: migrações 04 e 05,
   verificações SQL, Auth/RLS, CRUD e navegador com Supabase real pendentes.
 - Permanecem pendentes política de correção/auditoria de histórico,
   idempotência, backup/restauração e demais módulos previstos no escopo.
   Nenhum dado ou configuração do banco foi alterado nesta preparação.
 
-25. RENDIMENTOS (PROPOSTA DE NOVO MÓDULO)
+25. RENDIMENTOS (CÓDIGO INTEGRADO À MAIN)
 - 05_income.sql: origens, previsões e vínculo único com movimentação efetiva;
   RLS por proprietário, permissões restritas e RPCs de geração/confirmação/
   desfazimento com verificação explícita de autorização e locks por registro.
@@ -485,5 +493,6 @@ como parte de uma simples atualização documental.
 - Geração é explícita e usa configuração atual para meses ainda não gerados.
   A projeção geral, saldo livre e demais módulos não são alterados.
 - Testes de serviço, totais e seleção de categoria no formulário real com
-  DOM e Supabase simulados incluídos na suíte offline. Execução integral,
-  migração, RLS, RPCs concorrentes e validação visual pendentes até registro.
+  DOM e Supabase simulados incluídos na suíte offline. Workflow pós-merge
+  aprovado; migração 05, RLS, RPCs concorrentes e validação visual no
+  ambiente real permanecem pendentes até registro.
