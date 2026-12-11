@@ -61,9 +61,9 @@ Aplicação web de organização financeira individual, com identidade visual in
 
 **Tecnologias:** HTML, CSS, JavaScript (ES Modules), Supabase Auth e PostgreSQL.
 
-**Status:** Em desenvolvimento. Autenticação, contas, categorias, movimentações efetivas e indicadores realizados de saldos, receitas e despesas possuem implementação. Migrações de integridade, testes no Supabase ativo, gráficos, mascote e demais módulos ainda exigem validação ou implementação. Na branch `financial-dashboard`, a suíte de regressão offline inclui recuperação após resposta de gravação perdida e passou no GitHub Actions em 10/12/2026 (commit `a5c5950`), com 15/15 testes locais em Node.js 24 relatados pela usuária; a interface recebeu cantos mais arredondados, com validação visual ainda pendente. A revisão de Rendimentos acrescenta origens de renda, previsões e confirmação vinculada a uma movimentação de receita com categoria ativa selecionável, sem alterar a categoria prevista; depende da migração 05 e de validação no ambiente de teste. Os arquivos podem variar entre branches; consultar a documentação junto à versão do código em análise.
+**Status:** Em desenvolvimento. Autenticação, contas, categorias, movimentações efetivas, indicadores realizados e Rendimentos possuem código integrado à `main`. A Parte 6 e Rendimentos foram integrados em 11/12/2026 ([PR #5](https://github.com/AlanaRib/PROJECTS/pull/5), commit `dff827a`); o [GitHub Actions pós-merge](https://github.com/AlanaRib/PROJECTS/actions/runs/48777785460) concluiu com sucesso. A suíte offline inclui recuperação após resposta de gravação perdida; 15/15 testes locais foram relatados na revisão `a5c5950`. Rendimentos inclui origens, previsões e confirmação vinculada à receita efetiva com categoria ativa selecionável, preservando a categoria prevista. Migrações 04 e 05, Auth/RLS, CRUD e navegador com Supabase real ainda requerem validação. O ajuste definitivo dos cantos, gráficos, mascote e demais módulos seguem pendentes.
 
-[Explorar projeto](./financial-dashboard/) · [Histórico de desenvolvimento](https://github.com/AlanaRib/PROJECTS/commits/financial-dashboard/financial-dashboard/)
+[Explorar projeto](./financial-dashboard/) · [Histórico de desenvolvimento](https://github.com/AlanaRib/PROJECTS/commits/main/financial-dashboard/)
 
 ---
 
